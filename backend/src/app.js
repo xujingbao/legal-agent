@@ -38,7 +38,8 @@ app.get('/health', (req, res) => {
 });
 
 // 静态文件服务（生产环境）
-const staticDir = path.join(__dirname, '../../public');
+// 从 src/app.js 向上到 backend，然后进入 public 目录
+const staticDir = path.join(__dirname, '../public');
 if (existsSync(staticDir)) {
   app.use(express.static(staticDir));
   // SPA 路由回退

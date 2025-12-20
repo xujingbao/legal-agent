@@ -21,17 +21,24 @@ cp docker/env.example docker/.env
 # 编辑 docker/.env 文件，填入你的配置
 ```
 
-### 2. 构建前端（必需）
+### 2. 构建前端和后端（必需）
 
-在构建 Docker 镜像前，需要先在本地构建前端：
+在构建 Docker 镜像前，需要先在本地构建前端和安装后端依赖：
 
 ```bash
+# 构建前端
 cd frontend
+pnpm install --frozen-lockfile
 pnpm run build
+cd ..
+
+# 安装后端依赖（better-sqlite3 会在本地编译）
+cd backend
+pnpm install --prod --frozen-lockfile
 cd ..
 ```
 
-或者使用构建脚本（会自动检查并构建前端）：
+或者使用构建脚本（会自动检查并构建前端和后端）：
 
 ```bash
 ./docker/build.sh
@@ -39,20 +46,41 @@ cd ..
 
 ### 3. 构建镜像
 
-使用构建脚本（在项目根目录执行，会自动构建前端）：
+使用构建脚本（在项目根目录执行，会自动构建前端和后端）：
 
 ```bash
+# 默认构建 linux/amd64 平台（适用于 x86_64 服务器）
 ./docker/build.sh
+
+# 指定平台构建
+./docker/build.sh legal-agent latest linux/amd64   # x86_64 服务器
+./docker/build.sh legal-agent latest linux/arm64   # ARM64 服务器（如 Apple Silicon）
 ```
+
+**注意**：
+- 构建脚本会自动检查并构建前端和后端依赖，如果不存在会自动执行构建/安装
+- 如果要在 x86_64 服务器上运行，必须使用 `linux/amd64` 平台构建
+- 在 macOS（Apple Silicon）上构建时，默认会构建 ARM64 镜像，需要指定 `linux/amd64` 才能在 x86_64 服务器上运行
 
 或者手动构建：
 
 ```bash
-# 1. 先构建前端
+# 1. 先构建前端和后端
 cd frontend && pnpm run build && cd ..
+cd backend && pnpm install --prod && cd ..
 
-# 2. 构建 Docker 镜像
-docker build -f docker/Dockerfile -t legal-agent:latest .
+# 2. 构建 Docker 镜像（指定平台）
+docker build --platform linux/amd64 -f docker/Dockerfile -t legal-agent:latest .
+```
+
+**在服务器上构建**（推荐）：
+
+如果服务器是 x86_64 架构，建议直接在服务器上构建：
+
+```bash
+# 在服务器上克隆项目后
+cd legal-agent
+./docker/build.sh legal-agent latest linux/amd64
 ```
 
 ### 3. 运行容器

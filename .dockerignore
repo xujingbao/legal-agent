@@ -1,7 +1,7 @@
-# 依赖目录
+# 依赖目录（注意：backend/node_modules 需要被包含，因为使用本地构建）
 node_modules
 frontend/node_modules
-backend/node_modules
+# backend/node_modules  # 注释掉，因为需要复制到镜像中
 .pnpm-store
 
 # 构建产物（注意：frontend/dist 需要被包含，因为 Dockerfile 会复制它）
