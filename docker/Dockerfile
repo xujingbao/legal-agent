@@ -1,6 +1,9 @@
 # 生产阶段：直接使用本地构建的前端产物
 FROM node:20-alpine AS production
 
+# 安装构建工具（better-sqlite3 需要编译原生模块）
+RUN apk add --no-cache python3 make g++
+
 # 安装 pnpm
 RUN npm install -g pnpm
 
@@ -15,7 +18,8 @@ COPY backend/package.json backend/pnpm-lock.yaml* ./backend/
 
 # 安装后端生产依赖（使用 workspaces）
 # 注意：根目录没有 pnpm-lock.yaml，使用子项目的 lock 文件
-RUN pnpm install --prod
+# better-sqlite3 需要编译原生模块，允许构建脚本执行
+RUN pnpm install --prod --config.ignore-scripts=false
 
 # 复制后端源代码
 COPY backend ./backend
