@@ -2,6 +2,7 @@ import { aiService } from './aiService.js';
 import { functionCalling } from './functionCalling.js';
 import { ChatHistory } from '../models/ChatHistory.js';
 import { Case } from '../models/Case.js';
+import { UserProfile } from '../models/UserProfile.js';
 import { tools } from '../tools/index.js';
 
 const SYSTEM_PROMPT = `你是一个专业的法律助手，帮助用户管理法律案件并生成诉讼材料。
@@ -18,18 +19,23 @@ const SYSTEM_PROMPT = `你是一个专业的法律助手，帮助用户管理法
 - 当用户需要生成诉讼材料时，先确认案件信息是否完整，然后调用generate_document工具
 - 所有操作都要记录，确保用户可以随时查看和跟进案件
 
-回复要专业、清晰、友好，主动引导用户完善信息。`;
+重要规则：
+- 每次只处理用户当前输入的内容，只创建一个案件
+- 不要参考历史对话中提到的旧案件，不要创建多个案件
+- 如果用户输入中只描述了一个案件，就只创建这一个案件
+- 回复要专业、清晰、友好，主动引导用户完善信息。`;
 
 export const chatService = {
   async handleStreamingChat(message, caseId, res) {
     try {
-      // 保存用户消息
+      // 保存用户消息，确保 caseId 正确传递
       const userMessage = {
         role: 'user',
         content: message
       };
+      const normalizedCaseId = caseId ? parseInt(caseId) : null;
       ChatHistory.create({
-        case_id: caseId || null,
+        case_id: normalizedCaseId,
         role: 'user',
         content: message
       });
@@ -37,9 +43,18 @@ export const chatService = {
       // 构建消息历史
       const messages = [{ role: 'system', content: SYSTEM_PROMPT }];
       
-      // 如果有案件ID，加载案件信息和历史对话
-      if (caseId) {
-        const caseData = Case.getById(caseId);
+      // 加载用户个人信息作为上下文
+      const userContext = UserProfile.getFormattedContext();
+      if (userContext) {
+        messages.push({
+          role: 'system',
+          content: userContext
+        });
+      }
+      
+      // 如果有案件ID，加载案件信息和该案件的历史对话
+      if (normalizedCaseId) {
+        const caseData = Case.getById(normalizedCaseId);
         if (caseData) {
           messages.push({
             role: 'system',
@@ -47,22 +62,42 @@ export const chatService = {
           });
         }
 
-        // 加载最近的对话历史
-        const history = ChatHistory.getByCaseId(caseId, 10);
+        // 只加载当前案件的对话历史，确保对话独立
+        const history = ChatHistory.getByCaseId(normalizedCaseId, 20);
         history.forEach(h => {
-          messages.push({
-            role: h.role,
-            content: h.content
-          });
+          // 双重检查：确保只添加当前案件的历史消息
+          if (h.case_id === normalizedCaseId) {
+            messages.push({
+              role: h.role,
+              content: h.content
+            });
+          }
         });
       } else {
-        // 加载最近的通用对话历史
-        const history = ChatHistory.getRecent(10);
+        // 没有案件ID时，可能是创建新案件
+        // 为了避免AI看到历史中的旧案件信息，只加载最近3条消息作为上下文
+        // 这样可以保持对话连贯性，但不会让AI误以为需要创建多个案件
+        const history = ChatHistory.getByCaseId(null, 3);
         history.forEach(h => {
-          messages.push({
-            role: h.role,
-            content: h.content
-          });
+          // 确保只添加没有 case_id 的消息
+          if (h.case_id === null || h.case_id === undefined) {
+            // 过滤掉包含案件创建相关的内容，避免混淆
+            const content = h.content || '';
+            // 如果历史消息中包含"创建案件"或"案件已创建"等关键词，跳过它
+            if (!content.includes('创建案件') && !content.includes('案件已创建') && 
+                !content.includes('create_case') && !content.match(/案件.*编号/)) {
+              messages.push({
+                role: h.role,
+                content: h.content
+              });
+            }
+          }
+        });
+        
+        // 添加额外的系统提示，强调只处理当前输入
+        messages.push({
+          role: 'system',
+          content: '重要提示：用户当前输入可能包含要创建新案件的信息。请只根据用户当前输入的内容创建案件，不要参考历史对话中的旧案件信息。每次只创建一个案件。'
         });
       }
 
@@ -158,9 +193,9 @@ export const chatService = {
         }
       }
 
-      // 保存助手回复
+      // 保存助手回复，确保 caseId 正确传递
       ChatHistory.create({
-        case_id: caseId || null,
+        case_id: normalizedCaseId,
         role: 'assistant',
         content: assistantContent,
         function_calls: toolCall ? JSON.stringify([toolCall]) : null

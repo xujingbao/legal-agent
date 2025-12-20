@@ -1,8 +1,8 @@
 <template>
   <div :class="['message-item', `message-${message.role}`]">
     <div class="message-avatar">
-      <span v-if="message.role === 'user'">👤</span>
-      <span v-else>🤖</span>
+      <FaUser v-if="message.role === 'user'" />
+      <FaRobot v-else />
     </div>
     <div class="message-content">
       <div class="message-text">
@@ -30,6 +30,7 @@
 
 <script setup>
 import { MarkdownRender } from 'markstream-vue';
+import { FaUser, FaRobot } from 'vue-icons-plus/fa';
 
 const props = defineProps({
   message: {
@@ -76,10 +77,17 @@ const props = defineProps({
   justify-content: center;
   flex-shrink: 0;
   font-size: 20px;
+  color: #666;
+}
+
+.message-avatar svg {
+  width: 18px;
+  height: 18px;
 }
 
 .message-user .message-avatar {
   background-color: #007bff;
+  color: #fff;
 }
 
 .message-content {

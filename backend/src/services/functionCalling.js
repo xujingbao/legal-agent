@@ -77,7 +77,7 @@ export const functionCalling = {
 
   async updateCaseInfo(args) {
     const { case_id, field, value } = args;
-    const updated = caseService.updateCase(case_id, field, value);
+    const updated = await caseService.updateCase(case_id, field, value);
     return {
       success: true,
       message: `已更新案件信息`,
@@ -87,7 +87,7 @@ export const functionCalling = {
 
   async addCaseInfo(args) {
     const { case_id, info_type, content } = args;
-    const updated = caseService.addCaseInfo(case_id, info_type, content);
+    const updated = await caseService.addCaseInfo(case_id, info_type, content);
     return {
       success: true,
       message: `已添加案件信息`,

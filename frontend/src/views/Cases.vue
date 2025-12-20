@@ -1,5 +1,6 @@
 <template>
   <div class="cases-page">
+    <div class="watermark">法律助手</div>
     <div class="page-header">
       <h1>案件列表</h1>
       <button @click="goToChat" class="new-case-button">+ 新建对话</button>
@@ -12,19 +13,27 @@
         v-for="caseItem in cases"
         :key="caseItem.id"
         class="case-item"
-        @click="viewCase(caseItem.id)"
       >
-        <div class="case-header">
-          <h3>{{ caseItem.title }}</h3>
-          <span :class="['case-status', `status-${caseItem.status}`]">
-            {{ caseItem.status }}
-          </span>
+        <div class="case-content" @click="viewCase(caseItem.id)">
+          <div class="case-header">
+            <h3>{{ caseItem.title }}</h3>
+            <span :class="['case-status', `status-${caseItem.status}`]">
+              {{ caseItem.status }}
+            </span>
+            <button 
+              @click.stop="handleDelete(caseItem.id)" 
+              class="delete-button"
+              title="删除案件"
+            >
+              <FaTrash />
+            </button>
+          </div>
+          <div class="case-info">
+            <span v-if="caseItem.case_type" class="case-type">{{ caseItem.case_type }}</span>
+            <span class="case-date">{{ formatDate(caseItem.created_at) }}</span>
+          </div>
+          <p v-if="caseItem.background" class="case-background">{{ caseItem.background }}</p>
         </div>
-        <div class="case-info">
-          <span v-if="caseItem.case_type" class="case-type">{{ caseItem.case_type }}</span>
-          <span class="case-date">{{ formatDate(caseItem.created_at) }}</span>
-        </div>
-        <p v-if="caseItem.background" class="case-background">{{ caseItem.background }}</p>
       </div>
     </div>
   </div>
@@ -33,6 +42,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
+import { FaTrash } from 'vue-icons-plus/fa';
 import api from '../api';
 
 const router = useRouter();
@@ -67,6 +77,20 @@ const formatDate = (dateString) => {
   const date = new Date(dateString);
   return date.toLocaleDateString('zh-CN');
 };
+
+const handleDelete = async (id) => {
+  if (!confirm('确定要删除这个案件吗？删除后无法恢复。')) {
+    return;
+  }
+  
+  try {
+    await api.deleteCase(id);
+    await loadCases();
+  } catch (error) {
+    console.error('Failed to delete case:', error);
+    alert('删除失败：' + (error.response?.data?.error || error.message));
+  }
+};
 </script>
 
 <style scoped>
@@ -76,6 +100,24 @@ const formatDate = (dateString) => {
   padding: 20px;
   min-height: 100vh;
   background-color: #f5f5f5;
+  position: relative;
+  overflow: hidden;
+}
+
+.watermark {
+  position: absolute;
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 120px;
+  font-weight: 300;
+  color: rgba(0, 123, 255, 0.06);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 0;
+  letter-spacing: 20px;
+  opacity: 0.5;
 }
 
 .page-header {
@@ -83,6 +125,8 @@ const formatDate = (dateString) => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 24px;
+  position: relative;
+  z-index: 1;
 }
 
 .page-header h1 {
@@ -110,6 +154,8 @@ const formatDate = (dateString) => {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  position: relative;
+  z-index: 1;
 }
 
 .loading, .empty {
@@ -122,7 +168,6 @@ const formatDate = (dateString) => {
   background-color: #fff;
   border-radius: 12px;
   padding: 20px;
-  cursor: pointer;
   transition: box-shadow 0.2s;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -131,11 +176,16 @@ const formatDate = (dateString) => {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
+.case-content {
+  cursor: pointer;
+}
+
 .case-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;
+  gap: 12px;
 }
 
 .case-header h3 {
@@ -143,6 +193,7 @@ const formatDate = (dateString) => {
   font-weight: 600;
   color: #333;
   flex: 1;
+  margin: 0;
 }
 
 .case-status {
@@ -187,10 +238,48 @@ const formatDate = (dateString) => {
   overflow: hidden;
 }
 
+.delete-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  width: 28px;
+  height: 28px;
+  line-height: 1;
+}
+
+.delete-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.delete-button:hover {
+  background-color: #fee;
+  color: #dc3545;
+}
+
+.delete-button:active {
+  background-color: #fdd;
+  transform: scale(0.95);
+}
+
 /* 移动端适配 */
 @media (max-width: 768px) {
   .cases-page {
     padding: 12px;
+  }
+
+  .watermark {
+    font-size: 60px;
+    letter-spacing: 8px;
+    bottom: 15%;
   }
 
   .page-header {
@@ -209,6 +298,16 @@ const formatDate = (dateString) => {
 
   .case-item {
     padding: 16px;
+  }
+
+  .case-header {
+    gap: 8px;
+  }
+
+  .delete-button {
+    width: 24px;
+    height: 24px;
+    padding: 4px;
   }
 }
 </style>

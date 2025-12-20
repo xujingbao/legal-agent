@@ -50,5 +50,79 @@ router.get('/:id/documents', (req, res) => {
   }
 });
 
+// 结案
+router.patch('/:id/close', (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const caseData = Case.getById(id);
+    
+    if (!caseData) {
+      return res.status(404).json({ error: 'Case not found' });
+    }
+    
+    if (caseData.status === '已完成') {
+      return res.status(400).json({ error: 'Case is already closed' });
+    }
+    
+    // 更新案件状态为已完成
+    const updated = Case.update(id, { status: '已完成' });
+    
+    // 记录更新
+    const insertUpdateStmt = db.prepare(`
+      INSERT INTO case_updates (case_id, update_type, description, old_value, new_value)
+      VALUES (?, ?, ?, ?, ?)
+    `);
+    insertUpdateStmt.run(
+      id,
+      'status_change',
+      '案件已结案',
+      caseData.status,
+      '已完成'
+    );
+    
+    res.json({ success: true, case: updated });
+  } catch (error) {
+    console.error('Close case error:', error);
+    res.status(500).json({ error: error.message || 'Failed to close case' });
+  }
+});
+
+// 删除案件
+router.delete('/:id', (req, res) => {
+  const id = parseInt(req.params.id);
+  
+  // 使用事务确保原子性
+  const deleteTransaction = db.transaction(() => {
+    // 检查案件是否存在
+    const caseData = Case.getById(id);
+    if (!caseData) {
+      throw new Error('Case not found');
+    }
+    
+    // 删除关联的更新记录
+    const deleteUpdatesStmt = db.prepare('DELETE FROM case_updates WHERE case_id = ?');
+    deleteUpdatesStmt.run(id);
+    
+    // 删除关联的对话历史
+    const deleteHistoryStmt = db.prepare('DELETE FROM chat_history WHERE case_id = ?');
+    deleteHistoryStmt.run(id);
+    
+    // 删除关联的材料
+    const deleteDocumentsStmt = db.prepare('DELETE FROM documents WHERE case_id = ?');
+    deleteDocumentsStmt.run(id);
+    
+    // 最后删除案件
+    Case.delete(id);
+  });
+  
+  try {
+    deleteTransaction();
+    res.json({ success: true, message: 'Case deleted successfully' });
+  } catch (error) {
+    console.error('Delete case error:', error);
+    res.status(500).json({ error: error.message || 'Failed to delete case' });
+  }
+});
+
 export default router;
 

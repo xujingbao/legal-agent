@@ -13,21 +13,17 @@
           :disabled="sending"
           maxlength="2000"
         ></textarea>
-        <div class="input-actions">
-          <div class="action-buttons">
-            <button
-              type="button"
-              @click="handleSend"
-              :disabled="!inputText.trim() || sending"
-              class="send-button"
-              :class="{ 'is-loading': sending }"
-              title="发送"
-            >
-              <span v-if="sending" class="loading-spinner"></span>
-              <span v-else class="send-icon">➤</span>
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          @click="handleSend"
+          :disabled="!inputText.trim() || sending"
+          class="send-button"
+          :class="{ 'is-loading': sending }"
+          title="发送"
+        >
+          <span v-if="sending" class="loading-spinner"></span>
+          <span v-else class="send-icon">➤</span>
+        </button>
       </div>
     </div>
   </div>
@@ -70,10 +66,14 @@ watch(inputText, () => {
 
 <style scoped>
 .chat-input-area {
-  border-top: 1px solid #e0e0e0;
-  padding: 16px 20px;
-  background-color: #fff;
+  border-top: 1px solid #e8eaed;
+  padding: 16px 20px 20px 20px;
+  background: linear-gradient(to bottom, #ffffff 0%, #fafbfc 100%);
   flex-shrink: 0;
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .input-container-wrapper {
@@ -82,25 +82,29 @@ watch(inputText, () => {
 
 .input-container {
   position: relative;
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
-  padding: 12px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #ffffff;
+  border: 1.5px solid #e1e4e8;
+  border-radius: 16px;
+  padding: 10px 10px 10px 14px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 .input-container:hover {
-  border-color: #c0c4cc;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border-color: #d1d5db;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
 .input-container:focus-within {
   border-color: #007bff;
-  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1), 0 2px 8px rgba(0, 123, 255, 0.08);
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.08), 0 2px 8px rgba(0, 123, 255, 0.12);
 }
 
 .message-input {
-  width: 100%;
+  flex: 1;
   border: none;
   background: transparent;
   border-radius: 0;
@@ -139,32 +143,18 @@ watch(inputText, () => {
   opacity: 0.6;
 }
 
-.input-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #e0e0e0;
-}
-
-.action-buttons {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .send-button {
   width: 36px;
   height: 36px;
   padding: 0;
-  min-width: auto;
-  background: #007bff;
+  min-width: 36px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
   border: none;
   border-radius: 50%;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 2px 6px rgba(0, 123, 255, 0.25);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 6px rgba(0, 123, 255, 0.28), 0 1px 2px rgba(0, 0, 0, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -173,14 +163,14 @@ watch(inputText, () => {
 }
 
 .send-button:hover:not(:disabled) {
-  background: #0056b3;
-  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.35);
-  transform: translateY(-1px);
+  background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4), 0 2px 4px rgba(0, 0, 0, 0.12);
+  transform: translateY(-1px) scale(1.05);
 }
 
 .send-button:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(0, 123, 255, 0.25);
+  transform: translateY(0) scale(1);
+  box-shadow: 0 2px 6px rgba(0, 123, 255, 0.28);
 }
 
 .send-button:disabled {
@@ -218,11 +208,12 @@ watch(inputText, () => {
 /* 移动端适配 */
 @media (max-width: 768px) {
   .chat-input-area {
-    padding: 12px 16px;
+    padding: 12px 16px 16px 16px;
   }
 
   .input-container {
-    padding: 10px;
+    padding: 8px 8px 8px 12px;
+    border-radius: 14px;
   }
 
   .message-input {
@@ -230,8 +221,9 @@ watch(inputText, () => {
   }
 
   .send-button {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
     font-size: 14px;
   }
 }

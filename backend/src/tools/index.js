@@ -63,13 +63,17 @@ export const tools = [
     type: "function",
     function: {
       name: "add_case_info",
-      description: "向案件添加或补充信息（如添加当事人、添加证据等）",
+      description: "向案件添加或补充信息（如添加当事人、添加证据、更新案件进展等）",
       parameters: {
         type: "object",
         properties: {
           case_id: { type: "number", description: "案件ID" },
-          info_type: { type: "string", description: "信息类型（party/evidence/detail等）" },
-          content: { type: "string", description: "要添加的内容" }
+          info_type: { 
+            type: "string", 
+            description: "信息类型。支持的值：'party'或'当事人'（添加当事人信息，content需为JSON格式）、'evidence'或'证据'（添加证据信息，content需为JSON格式）、'detail'或'案件进展'或'案件经过'（添加案件进展/经过，content为文本）",
+            enum: ["party", "当事人", "当事人信息", "evidence", "证据", "证据信息", "detail", "案件经过", "案件进展", "案件详情"]
+          },
+          content: { type: "string", description: "要添加的内容。如果是party或evidence类型，需为JSON格式字符串；如果是detail类型，为普通文本" }
         },
         required: ["case_id", "info_type", "content"]
       }

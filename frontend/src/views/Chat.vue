@@ -8,6 +8,11 @@ import { useRoute } from 'vue-router';
 import ChatInterface from '../components/ChatInterface.vue';
 
 const route = useRoute();
-const caseId = computed(() => route.params.caseId || null);
+// 确保 caseId 类型一致（数字或 null）
+const caseId = computed(() => {
+  const id = route.params.caseId;
+  return id ? (typeof id === 'string' ? parseInt(id) : id) : null;
+});
 </script>
+
 

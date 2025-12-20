@@ -2,11 +2,11 @@ import db from '../db/index.js';
 
 export class Case {
   static create(data) {
-    const { title, case_type, background, parties_info, case_details, evidence_list, status = '进行中' } = data;
+    const { title, case_type, background, parties_info, case_details, case_timeline, evidence_list, status = '进行中' } = data;
     
     const stmt = db.prepare(`
-      INSERT INTO cases (title, case_type, background, parties_info, case_details, evidence_list, status)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO cases (title, case_type, background, parties_info, case_details, case_timeline, evidence_list, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `);
     
     const result = stmt.run(
@@ -15,6 +15,7 @@ export class Case {
       background || null,
       parties_info ? JSON.stringify(parties_info) : null,
       case_details || null,
+      case_timeline ? JSON.stringify(case_timeline) : null,
       evidence_list ? JSON.stringify(evidence_list) : null,
       status
     );
@@ -31,7 +32,8 @@ export class Case {
     return {
       ...row,
       parties_info: row.parties_info ? JSON.parse(row.parties_info) : null,
-      evidence_list: row.evidence_list ? JSON.parse(row.evidence_list) : null
+      evidence_list: row.evidence_list ? JSON.parse(row.evidence_list) : null,
+      case_timeline: row.case_timeline ? JSON.parse(row.case_timeline) : null
     };
   }
 
@@ -57,7 +59,8 @@ export class Case {
     return rows.map(row => ({
       ...row,
       parties_info: row.parties_info ? JSON.parse(row.parties_info) : null,
-      evidence_list: row.evidence_list ? JSON.parse(row.evidence_list) : null
+      evidence_list: row.evidence_list ? JSON.parse(row.evidence_list) : null,
+      case_timeline: row.case_timeline ? JSON.parse(row.case_timeline) : null
     }));
   }
 
@@ -84,6 +87,10 @@ export class Case {
     if (data.case_details !== undefined) {
       fields.push('case_details = ?');
       values.push(data.case_details);
+    }
+    if (data.case_timeline !== undefined) {
+      fields.push('case_timeline = ?');
+      values.push(data.case_timeline ? JSON.stringify(data.case_timeline) : null);
     }
     if (data.evidence_list !== undefined) {
       fields.push('evidence_list = ?');

@@ -1,0 +1,39 @@
+# 依赖目录
+node_modules
+frontend/node_modules
+backend/node_modules
+.pnpm-store
+
+# 构建产物（注意：frontend/dist 需要被包含，因为 Dockerfile 会复制它）
+# frontend/dist  # 注释掉，因为需要复制到镜像中
+backend/public
+
+# 开发文件
+.vscode
+.idea
+*.log
+*.swp
+*.swo
+*~
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+
+# Git
+.git
+.gitignore
+
+# 文档
+README.md
+*.md
+
+# 数据库文件（开发环境）
+backend/data/*.db
+backend/data/*.db-journal
+
+# 其他
+.DS_Store
+Thumbs.db
+

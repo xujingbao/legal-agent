@@ -11,7 +11,13 @@
     "axios": "^1.6.2",
     "markstream-vue": "^0.0.3-beta.5",
     "vue": "^3.5.25",
+    "vue-icons-plus": "^0.1.8",
     "vue-router": "^4.2.5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.3",

@@ -134,9 +134,40 @@ export default {
     return data;
   },
 
+  async deleteCase(id) {
+    const { data } = await api.delete(`/cases/${id}`);
+    return data;
+  },
+
+  async closeCase(id) {
+    const { data } = await api.patch(`/cases/${id}/close`);
+    return data;
+  },
+
   // 材料相关
   async getDocument(id) {
     const { data } = await api.get(`/documents/${id}`);
+    return data;
+  },
+
+  // 个人信息相关
+  async getProfile() {
+    const { data } = await api.get('/profile');
+    return data;
+  },
+
+  async getProfileCategory(category) {
+    const { data } = await api.get(`/profile/${category}`);
+    return data;
+  },
+
+  async updateProfile(profile) {
+    const { data } = await api.put('/profile', { profile });
+    return data;
+  },
+
+  async updateProfileField(category, field, value) {
+    const { data } = await api.put(`/profile/${category}/${field}`, { value });
     return data;
   }
 };

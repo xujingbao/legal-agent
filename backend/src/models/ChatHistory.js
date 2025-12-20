@@ -32,13 +32,31 @@ export class ChatHistory {
   }
 
   static getByCaseId(caseId, limit = 50) {
-    const stmt = db.prepare(`
-      SELECT * FROM chat_history 
-      WHERE case_id = ?
-      ORDER BY created_at ASC
-      LIMIT ?
-    `);
-    const rows = stmt.all(caseId, limit);
+    // 如果 caseId 为 null，查询没有关联案件的对话
+    // 如果 caseId 有值，查询该案件的对话
+    let query;
+    let params;
+    
+    if (caseId === null || caseId === undefined) {
+      query = `
+        SELECT * FROM chat_history 
+        WHERE case_id IS NULL
+        ORDER BY created_at ASC
+        LIMIT ?
+      `;
+      params = [limit];
+    } else {
+      query = `
+        SELECT * FROM chat_history 
+        WHERE case_id = ?
+        ORDER BY created_at ASC
+        LIMIT ?
+      `;
+      params = [parseInt(caseId), limit];
+    }
+    
+    const stmt = db.prepare(query);
+    const rows = stmt.all(...params);
     
     return rows.map(row => ({
       ...row,
