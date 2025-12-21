@@ -15,9 +15,22 @@ IMAGE_NAME=${1:-legal-agent}
 TAG=${2:-latest}
 PLATFORM=${3:-linux/amd64}  # 默认构建 amd64 平台，兼容 x86_64 服务器
 
-echo "构建 Docker 镜像: ${IMAGE_NAME}:${TAG}"
-echo "目标平台: ${PLATFORM}"
-echo "构建上下文: ${PROJECT_ROOT}"
+# 读取版本号
+VERSION_FILE="$PROJECT_ROOT/VERSION"
+if [ -f "$VERSION_FILE" ]; then
+    VERSION=$(cat "$VERSION_FILE" | tr -d '[:space:]')
+    echo "构建 Docker 镜像: ${IMAGE_NAME}:${TAG}"
+    echo "版本号: ${VERSION}"
+    echo "目标平台: ${PLATFORM}"
+    echo "构建上下文: ${PROJECT_ROOT}"
+else
+    echo "⚠️  警告: VERSION 文件不存在，使用默认版本号"
+    VERSION="unknown"
+    echo "构建 Docker 镜像: ${IMAGE_NAME}:${TAG}"
+    echo "版本号: ${VERSION}"
+    echo "目标平台: ${PLATFORM}"
+    echo "构建上下文: ${PROJECT_ROOT}"
+fi
 
 # 检查前端构建产物是否存在
 if [ ! -d "$PROJECT_ROOT/frontend/dist" ]; then
@@ -53,11 +66,17 @@ else
 fi
 
 cd "$PROJECT_ROOT"
-docker build --platform ${PLATFORM} -f docker/Dockerfile -t ${IMAGE_NAME}:${TAG} .
+# 构建镜像，同时打上版本号标签
+docker build --platform ${PLATFORM} -f docker/Dockerfile \
+    -t ${IMAGE_NAME}:${TAG} \
+    -t ${IMAGE_NAME}:${VERSION} \
+    .
 
 if [ $? -eq 0 ]; then
     echo ""
     echo "✅ 构建成功！"
+    echo "   镜像: ${IMAGE_NAME}:${TAG}"
+    echo "   版本: ${IMAGE_NAME}:${VERSION}"
     echo ""
     echo "运行镜像:"
     echo "  docker run -p 3000:3000 ${IMAGE_NAME}:${TAG}"

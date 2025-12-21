@@ -74,30 +74,12 @@ export const chatService = {
           }
         });
       } else {
-        // 没有案件ID时，可能是创建新案件
-        // 为了避免AI看到历史中的旧案件信息，只加载最近3条消息作为上下文
-        // 这样可以保持对话连贯性，但不会让AI误以为需要创建多个案件
-        const history = ChatHistory.getByCaseId(null, 3);
-        history.forEach(h => {
-          // 确保只添加没有 case_id 的消息
-          if (h.case_id === null || h.case_id === undefined) {
-            // 过滤掉包含案件创建相关的内容，避免混淆
-            const content = h.content || '';
-            // 如果历史消息中包含"创建案件"或"案件已创建"等关键词，跳过它
-            if (!content.includes('创建案件') && !content.includes('案件已创建') && 
-                !content.includes('create_case') && !content.match(/案件.*编号/)) {
-              messages.push({
-                role: h.role,
-                content: h.content
-              });
-            }
-          }
-        });
-        
-        // 添加额外的系统提示，强调只处理当前输入
+        // 没有案件ID时，是新对话，不加载任何历史消息
+        // 确保每次新对话都是独立的，不会引用以前的内容
+        // 添加系统提示，强调只处理当前输入
         messages.push({
           role: 'system',
-          content: '重要提示：用户当前输入可能包含要创建新案件的信息。请只根据用户当前输入的内容创建案件，不要参考历史对话中的旧案件信息。每次只创建一个案件。'
+          content: '重要提示：这是一个全新的对话。请只根据用户当前输入的内容创建案件，不要参考任何历史对话中的旧案件信息。每次只创建一个案件。'
         });
       }
 

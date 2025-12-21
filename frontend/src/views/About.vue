@@ -116,7 +116,7 @@
       <div class="version-section">
         <h3>版本信息</h3>
         <div class="version-content">
-          <p>版本号：<strong>1.0.0</strong></p>
+          <p>版本号：<strong>{{ appVersion }}</strong></p>
           <p>更新日期：<strong>{{ currentDate }}</strong></p>
         </div>
       </div>
@@ -143,6 +143,9 @@ import {
   FaCheckCircle,
   FaSearch
 } from 'vue-icons-plus/fa';
+
+// 从构建时注入的版本号获取
+const appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.0';
 
 const currentDate = computed(() => {
   const date = new Date();

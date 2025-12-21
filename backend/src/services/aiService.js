@@ -32,7 +32,7 @@ export const aiService = {
       messages.push({ role: 'user', content: prompt });
 
       const response = await client.chat.completions.create({
-        model: process.env.OPENAI_MODEL || 'gpt-4',
+        model: process.env.OPENAI_MODEL || 'deepseek-chat',
         messages,
         temperature: 0.7
       });
@@ -54,7 +54,7 @@ export const aiService = {
       messages.push({ role: 'user', content: prompt });
 
       const stream = await client.chat.completions.create({
-        model: process.env.OPENAI_MODEL || 'gpt-4',
+        model: process.env.OPENAI_MODEL || 'deepseek-chat',
         messages,
         temperature: 0.7,
         stream: true
@@ -76,7 +76,7 @@ export const aiService = {
     try {
       const client = getOpenAIClient();
       const options = {
-        model: process.env.OPENAI_MODEL || 'gpt-4',
+        model: process.env.OPENAI_MODEL || 'deepseek-chat',
         messages,
         stream: true,
         temperature: 0.7

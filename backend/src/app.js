@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
-import { existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import chatRoutes from './routes/chat.js';
 import casesRoutes from './routes/cases.js';
 import documentsRoutes from './routes/documents.js';
@@ -35,6 +35,21 @@ app.use('/api/profile', profileRoutes);
 // 健康检查
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// 版本信息
+app.get('/api/version', (req, res) => {
+  try {
+    const versionPath = path.join(__dirname, '../../VERSION');
+    if (existsSync(versionPath)) {
+      const version = readFileSync(versionPath, 'utf8').trim();
+      res.json({ version, timestamp: new Date().toISOString() });
+    } else {
+      res.json({ version: 'unknown', timestamp: new Date().toISOString() });
+    }
+  } catch (err) {
+    res.json({ version: 'unknown', timestamp: new Date().toISOString() });
+  }
 });
 
 // 静态文件服务（生产环境）

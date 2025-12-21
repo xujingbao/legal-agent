@@ -15,6 +15,9 @@ COPY backend ./backend
 # 注意：需要先在本地执行前端构建（cd frontend && pnpm run build）
 COPY frontend/dist ./backend/public
 
+# 复制版本号文件
+COPY VERSION ./VERSION
+
 # 在容器内重新编译 better-sqlite3（适配 Linux 架构）
 # 因为本地编译的是 macOS 架构，容器是 Linux 架构
 RUN cd backend/node_modules/.pnpm/better-sqlite3@*/node_modules/better-sqlite3 && \

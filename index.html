@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Primary Meta Tags -->
+    <title>法律助手 - 您的智能法律顾问 | AI 驱动的专业法律服务解决方案</title>
+    <meta name="title" content="法律助手 - 您的智能法律顾问 | AI 驱动的专业法律服务解决方案">
+    <meta name="description" content="法律助手是一款专业的智能法律顾问应用，提供法律咨询、案件管理、文书生成和文件审查等核心功能，帮助个人用户便捷高效地处理各类法律事务。">
+    <meta name="keywords" content="法律助手,智能法律顾问,AI法律咨询,法律文书生成,案件管理,合同审查,法律文件审查,法律AI,法律服务,法律咨询">
+    <meta name="author" content="法律助手团队">
+    <meta name="robots" content="index, follow">
+    <meta name="language" content="zh-CN">
+    <meta name="revisit-after" content="7 days">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://legal-agent.example.com/">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://legal-agent.example.com/">
+    <meta property="og:title" content="法律助手 - 您的智能法律顾问">
+    <meta property="og:description" content="专业的智能法律顾问应用，提供法律咨询、案件管理、文书生成和文件审查等核心功能，帮助个人用户便捷高效地处理各类法律事务。">
+    <meta property="og:image" content="https://legal-agent.example.com/logo.svg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="zh_CN">
+    <meta property="og:site_name" content="法律助手">
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://legal-agent.example.com/">
+    <meta name="twitter:title" content="法律助手 - 您的智能法律顾问">
+    <meta name="twitter:description" content="专业的智能法律顾问应用，提供法律咨询、案件管理、文书生成和文件审查等核心功能。">
+    <meta name="twitter:image" content="https://legal-agent.example.com/logo.svg">
+    
+    <!-- Favicon and Icons -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path fill='%23667eea' d='M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256 256-114.6 256-256S397.4 0 256 0zm0 464c-114.7 0-208-93.3-208-208S141.3 48 256 48s208 93.3 208 208-93.3 208-208 208zm96-304H160c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h192c8.8 0 16-7.2 16-16v-32c0-8.8-7.2-16-16-16zm0 96H160c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h192c8.8 0 16-7.2 16-16v-32c0-8.8-7.2-16-16-16z'/></svg>">
+    <meta name="theme-color" content="#667eea">
+    <meta name="msapplication-TileColor" content="#667eea">
+    
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "法律助手",
+      "applicationCategory": "LegalApplication",
+      "operatingSystem": "Web, Mobile",
+      "description": "法律助手是一款专业的智能法律顾问应用，提供法律咨询、案件管理、文书生成和文件审查等核心功能，帮助个人用户便捷高效地处理各类法律事务。",
+      "url": "https://legal-agent.example.com/",
+      "author": {
+        "@type": "Organization",
+        "name": "法律助手团队",
+        "url": "https://legal-agent.example.com/"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "CNY"
+      },
+      "softwareVersion": "1.0.0",
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "5",
+        "ratingCount": "1"
+      },
+      "featureList": [
+        "法律咨询",
+        "案件管理",
+        "文书生成",
+        "文件审查"
+      ]
+    }
+    </script>
+    
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "法律助手",
+      "url": "https://legal-agent.example.com/",
+      "description": "专业的智能法律顾问应用",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://legal-agent.example.com/?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+    
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "法律助手",
+      "url": "https://legal-agent.example.com/",
+      "logo": "https://legal-agent.example.com/logo.svg",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service"
+      }
+    }
+    </script>
+    
+    <!-- External Resources -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#667eea',
+                        secondary: '#764ba2',
+                        accent: '#f093fb',
+                        dark: '#303133',
+                        light: '#606266',
+                        bgLight: '#F5F7FA',
+                    },
+                    fontFamily: {
+                        sans: [
+                            '-apple-system',
+                            'BlinkMacSystemFont',
+                            'Segoe UI',
+                            'PingFang SC',
+                            'Hiragino Sans GB',
+                            'Microsoft YaHei',
+                            'Helvetica Neue',
+                            'Helvetica',
+                            'Arial',
+                            'sans-serif',
+                        ],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- Custom Styles -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .btn-hover { 
+                @apply transition-colors; 
+            }
+            .card-hover { 
+                @apply transition-shadow; 
+            }
+            .section-padding { 
+                @apply py-16 md:py-24; 
+            }
+            .section-title { 
+                @apply text-[clamp(1.5rem,3vw,2rem)] font-bold text-dark text-center mb-12 relative; 
+            }
+            .section-title::after { 
+                @apply content-[''] w-16 h-1 bg-primary absolute left-1/2 -translate-x-1/2 bottom-[-4px]; 
+            }
+            .smooth-scroll {
+                scroll-behavior: smooth;
+            }
+            .nav-link {
+                padding: 0.5rem 0;
+                font-weight: 500;
+            }
+            .mobile-nav-link {
+                display: flex;
+                align-items: center;
+            }
+            .navbar-scrolled {
+                background-color: rgba(255, 255, 255, 0.98);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+        }
+        
+        /* 字体渲染优化 */
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+            font-feature-settings: "kern" 1;
+            font-kerning: normal;
+            letter-spacing: 0.01em;
+            line-height: 1.6;
+        }
+        
+        /* 标题字体优化 */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+<body class="smooth-scroll bg-bgLight">
+    <!-- 导航栏 -->
+    <nav id="navbar" class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 md:px-6 lg:px-8">
+            <div class="flex items-center h-16 md:h-20">
+                <a href="#" class="flex items-center space-x-3">
+                    <i class="fas fa-balance-scale text-2xl md:text-3xl text-primary"></i>
+                    <div class="text-lg md:text-xl font-bold text-dark">法律助手</div>
+                </a>
+                <div class="flex-1"></div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class="nav-link text-light hover:text-primary">
+                        核心功能
+                    </a>
+                    <a href="#scenarios" class="nav-link text-light hover:text-primary">
+                        适用场景
+                    </a>
+                    <a href="http://43.156.233.60:3003/" target="_blank" class="btn-hover bg-gradient-to-r from-primary to-secondary text-white px-6 py-2.5 rounded-lg font-semibold">
+                        <i class="fas fa-rocket mr-2"></i>立即体验
+                    </a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="mobileMenuBtn" class="md:hidden text-light hover:text-primary p-2">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            <!-- 移动端菜单 -->
+            <div id="mobileMenu" class="hidden md:hidden border-t border-gray-200 bg-white">
+                <div class="flex flex-col py-4">
+                    <a href="#features" class="mobile-nav-link text-light hover:text-primary px-4 py-3 rounded-lg mx-2">
+                        <i class="fas fa-comments mr-3 text-primary"></i>核心功能
+                    </a>
+                    <a href="#scenarios" class="mobile-nav-link text-light hover:text-primary px-4 py-3 rounded-lg mx-2">
+                        <i class="fas fa-list-ul mr-3 text-primary"></i>适用场景
+                    </a>
+                    <a href="http://43.156.233.60:3003/" target="_blank" class="mobile-nav-link bg-gradient-to-r from-primary to-secondary text-white px-4 py-3 rounded-lg mx-2 mt-2 text-center font-semibold">
+                        <i class="fas fa-rocket mr-2"></i>立即体验
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero 区域 -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-primary via-secondary to-accent text-white">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+            <div class="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl"></div>
+        </div>
+        <div class="container mx-auto px-4 md:px-6 lg:px-8 section-padding relative z-10">
+            <div class="max-w-4xl mx-auto text-center">
+                <div class="mb-6">
+                    <i class="fas fa-balance-scale text-6xl opacity-90"></i>
+                </div>
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
+                    法律助手
+                </h1>
+                <p class="text-xl md:text-2xl mb-4 opacity-90">
+                    您的智能法律顾问
+                </p>
+                <p class="text-lg md:text-xl mb-8 opacity-80 max-w-2xl mx-auto">
+                    专业的智能法律顾问应用，致力于为个人用户提供便捷、高效的法律服务支持。
+                    无论您遇到的是复杂的法律纠纷，还是日常生活中的琐碎法律事务，法律助手都能为您提供专业的指导和帮助。
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <a href="http://43.156.233.60:3003/" target="_blank" class="btn-hover bg-white text-primary px-8 py-3 rounded-lg font-semibold shadow-lg">
+                        <i class="fas fa-play mr-2"></i>立即体验
+                    </a>
+                    <a href="#features" class="btn-hover bg-transparent border-2 border-white text-white px-8 py-3 rounded-lg font-semibold">
+                        <i class="fas fa-info-circle mr-2"></i>了解更多
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-bgLight to-transparent"></div>
+    </section>
+
+    <!-- 核心功能 -->
+    <section id="features" class="section-padding bg-white">
+        <div class="container mx-auto px-4 md:px-6 lg:px-8">
+            <h2 class="section-title">核心功能</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                <!-- 法律咨询 -->
+                <div class="card-hover bg-bgLight rounded-xl p-6">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center text-white text-2xl">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-dark mb-2">法律咨询</h3>
+                            <p class="text-light leading-relaxed">
+                                通过对话与AI法律助手交流，获得专业的法律建议和问题解答，处理日常法律琐碎事务，快速理解法律问题并制定应对策略。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 案件管理 -->
+                <div class="card-hover bg-bgLight rounded-xl p-6">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center text-white text-2xl">
+                            <i class="fas fa-folder-open"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-dark mb-2">案件管理</h3>
+                            <p class="text-light leading-relaxed">
+                                创建和管理法律案件，记录案件背景、当事人信息等关键信息，便于随时查阅和跟进。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 文书生成 -->
+                <div class="card-hover bg-bgLight rounded-xl p-6">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center text-white text-2xl">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-dark mb-2">文书生成</h3>
+                            <p class="text-light leading-relaxed">
+                                自动生成各类法律文书，支持分类管理（诉讼材料、分析报告、证据材料、其他附件），适用于法院或检察院。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 文件审查 -->
+                <div class="card-hover bg-bgLight rounded-xl p-6">
+                    <div class="flex items-start space-x-4">
+                        <div class="flex-shrink-0 w-14 h-14 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center text-white text-2xl">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-dark mb-2">文件审查</h3>
+                            <p class="text-light leading-relaxed">
+                                智能审查各类法律文件，包括合同、协议、法律文书等，识别潜在风险点，提供专业修改建议，保障您的合法权益。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 适用场景 -->
+    <section id="scenarios" class="section-padding bg-bgLight">
+        <div class="container mx-auto px-4 md:px-6 lg:px-8">
+            <h2 class="section-title">适用场景</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-6xl mx-auto">
+                <div class="card-hover bg-white rounded-lg p-6 text-center">
+                    <i class="fas fa-home text-4xl text-primary mb-3"></i>
+                    <h3 class="font-semibold text-dark mb-2">租房合同纠纷</h3>
+                </div>
+                <div class="card-hover bg-white rounded-lg p-6 text-center">
+                    <i class="fas fa-briefcase text-4xl text-primary mb-3"></i>
+                    <h3 class="font-semibold text-dark mb-2">劳动争议处理</h3>
+                </div>
+                <div class="card-hover bg-white rounded-lg p-6 text-center">
+                    <i class="fas fa-shopping-cart text-4xl text-primary mb-3"></i>
+                    <h3 class="font-semibold text-dark mb-2">消费维权</h3>
+                </div>
+                <div class="card-hover bg-white rounded-lg p-6 text-center">
+                    <i class="fas fa-file-contract text-4xl text-primary mb-3"></i>
+                    <h3 class="font-semibold text-dark mb-2">合同审查与起草</h3>
+                </div>
+                <div class="card-hover bg-white rounded-lg p-6 text-center">
+                    <i class="fas fa-money-bill-wave text-4xl text-primary mb-3"></i>
+                    <h3 class="font-semibold text-dark mb-2">债务追讨</h3>
+                </div>
+                <div class="card-hover bg-white rounded-lg p-6 text-center">
+                    <i class="fas fa-car text-4xl text-primary mb-3"></i>
+                    <h3 class="font-semibold text-dark mb-2">交通事故处理</h3>
+                </div>
+                <div class="card-hover bg-white rounded-lg p-6 text-center">
+                    <i class="fas fa-users text-4xl text-primary mb-3"></i>
+                    <h3 class="font-semibold text-dark mb-2">邻里纠纷调解</h3>
+                </div>
+                <div class="card-hover bg-white rounded-lg p-6 text-center">
+                    <i class="fas fa-book text-4xl text-primary mb-3"></i>
+                    <h3 class="font-semibold text-dark mb-2">其他日常法律事务</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 立即体验 -->
+    <section id="quickstart" class="section-padding bg-gradient-to-br from-primary via-secondary to-accent text-white">
+        <div class="container mx-auto px-4 md:px-6 lg:px-8">
+            <h2 class="text-[clamp(1.5rem,3vw,2rem)] font-bold text-center mb-12 relative">
+                立即体验
+                <span class="absolute left-1/2 -translate-x-1/2 bottom-[-4px] content-[''] w-16 h-1 bg-white"></span>
+            </h2>
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-12">
+                    <p class="text-xl md:text-2xl mb-8 opacity-90">
+                        开始使用法律助手，让专业的 AI 法律顾问为您服务
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                        <a href="http://43.156.233.60:3003/" target="_blank" class="btn-hover bg-white text-primary px-10 py-4 rounded-lg font-semibold shadow-lg text-lg">
+                            <i class="fas fa-play mr-2"></i>立即开始
+                        </a>
+                        <a href="#features" class="btn-hover bg-transparent border-2 border-white text-white px-10 py-4 rounded-lg font-semibold text-lg">
+                            <i class="fas fa-info-circle mr-2"></i>了解更多功能
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4 md:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <i class="fas fa-balance-scale text-3xl text-white"></i>
+                        <div class="text-xl font-bold">法律助手</div>
+                    </div>
+                    <p class="text-gray-400 leading-relaxed">
+                        专业的智能法律顾问应用，致力于为个人用户提供便捷、高效的法律服务支持。
+                    </p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#features" class="text-gray-400 hover:text-white transition-colors">核心功能</a></li>
+                        <li><a href="#scenarios" class="text-gray-400 hover:text-white transition-colors">适用场景</a></li>
+                        <li><a href="http://43.156.233.60:3003/" target="_blank" class="text-gray-400 hover:text-white transition-colors">立即体验</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4">联系我们</h3>
+                    <div class="space-y-3">
+                        <a href="https://github.com" target="_blank" class="flex items-center space-x-2 text-gray-400 hover:text-white transition-colors">
+                            <i class="fab fa-github"></i>
+                            <span>GitHub</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 法律助手. MIT License.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 返回顶部按钮 -->
+    <button id="backToTop" class="fixed bottom-8 right-8 bg-primary text-white w-12 h-12 rounded-full shadow-lg hover:bg-secondary opacity-0 pointer-events-none z-50">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // 导航栏滚动效果
+        const navbar = document.getElementById('navbar');
+        
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 50) {
+                navbar.classList.add('navbar-scrolled');
+            } else {
+                navbar.classList.remove('navbar-scrolled');
+            }
+        });
+
+        // 移动端菜单切换
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+                const icon = mobileMenuBtn.querySelector('i');
+                if (mobileMenu.classList.contains('hidden')) {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                } else {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                }
+            });
+
+            // 点击菜单项后关闭菜单
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                    const icon = mobileMenuBtn.querySelector('i');
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                });
+            });
+        }
+
+        // 返回顶部功能
+        const backToTopBtn = document.getElementById('backToTop');
+        
+        if (backToTopBtn) {
+            window.addEventListener('scroll', () => {
+                if (window.pageYOffset > 300) {
+                    backToTopBtn.classList.remove('opacity-0', 'pointer-events-none');
+                    backToTopBtn.classList.add('opacity-100');
+                } else {
+                    backToTopBtn.classList.add('opacity-0', 'pointer-events-none');
+                    backToTopBtn.classList.remove('opacity-100');
+                }
+            });
+
+            backToTopBtn.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+
+        // 平滑滚动到锚点
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
