@@ -139,6 +139,13 @@ export const chatService = {
           
           const toolCallResult = await functionCalling.executeTool(toolCall.name, args, res);
 
+          // 检查工具执行结果，如果失败则提前告知用户
+          if (toolCallResult && toolCallResult.success === false) {
+            const errorMsg = toolCallResult.message || '操作失败';
+            res.write(`data: ${JSON.stringify({ type: 'error', content: `❌ ${errorMsg}` })}\n\n`);
+            // 即使失败，也继续对话流程，让 AI 能够解释错误
+          }
+
           // 将工具结果添加到消息中
           messages.push({
             role: 'assistant',
@@ -171,7 +178,42 @@ export const chatService = {
           }
         } catch (error) {
           console.error('Tool execution error:', error);
-          res.write(`data: ${JSON.stringify({ type: 'error', content: `工具执行错误: ${error.message}` })}\n\n`);
+          const errorMsg = error.message || '工具执行失败';
+          res.write(`data: ${JSON.stringify({ type: 'error', content: `❌ 工具执行错误: ${errorMsg}` })}\n\n`);
+          
+          // 即使出错，也尝试让 AI 解释错误
+          try {
+            messages.push({
+              role: 'assistant',
+              content: assistantContent || null,
+              tool_calls: [{
+                id: toolCall.id,
+                type: 'function',
+                function: {
+                  name: toolCall.name,
+                  arguments: toolCall.arguments
+                }
+              }]
+            });
+            
+            messages.push({
+              role: 'tool',
+              tool_call_id: toolCall.id,
+              content: JSON.stringify({ success: false, message: errorMsg })
+            });
+            
+            assistantContent = '';
+            const continueStream = await aiService.getChatStream(messages, null);
+            for await (const chunk of continueStream) {
+              const content = chunk.choices[0]?.delta?.content || '';
+              if (content) {
+                assistantContent += content;
+                res.write(`data: ${JSON.stringify({ type: 'content', content })}\n\n`);
+              }
+            }
+          } catch (innerError) {
+            console.error('Failed to generate error explanation:', innerError);
+          }
         }
       }
 

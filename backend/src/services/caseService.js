@@ -90,51 +90,90 @@ export const caseService = {
     const normalizedInfoType = infoTypeMap[infoType] || infoType.toLowerCase();
     let updateData = {};
     
+    // 辅助函数：尝试解析 JSON，如果失败则返回对象
+    const parseOrWrap = (str, defaultKey = 'content') => {
+      try {
+        // 尝试解析为 JSON
+        const parsed = JSON.parse(str);
+        // 如果是对象或数组，直接返回
+        if (typeof parsed === 'object' && parsed !== null) {
+          return parsed;
+        }
+        // 如果是基本类型，包装成对象
+        return { [defaultKey]: parsed };
+      } catch (e) {
+        // 如果解析失败，将普通文本包装成对象
+        return { [defaultKey]: str };
+      }
+    };
+    
     switch (normalizedInfoType) {
       case 'party':
-        const parties = caseData.parties_info || [];
-        parties.push(JSON.parse(content));
-        updateData.parties_info = parties;
+        try {
+          const parties = caseData.parties_info || [];
+          const partyInfo = parseOrWrap(content, 'name');
+          parties.push(partyInfo);
+          updateData.parties_info = parties;
+        } catch (error) {
+          console.error('Failed to add party info:', error);
+          throw new Error(`添加当事人信息失败: ${error.message}`);
+        }
         break;
       case 'evidence':
-        const evidence = caseData.evidence_list || [];
-        evidence.push(JSON.parse(content));
-        updateData.evidence_list = evidence;
+        try {
+          const evidence = caseData.evidence_list || [];
+          const evidenceInfo = parseOrWrap(content, 'description');
+          evidence.push(evidenceInfo);
+          updateData.evidence_list = evidence;
+        } catch (error) {
+          console.error('Failed to add evidence:', error);
+          throw new Error(`添加证据信息失败: ${error.message}`);
+        }
         break;
       case 'detail':
-        const details = caseData.case_details || '';
-        const newDetails = details ? `${details}\n\n${content}` : content;
-        updateData.case_details = newDetails;
-        
-        // 使用 LLM 梳理案件经过并生成时间线
         try {
-          const timeline = await parseCaseTimeline(newDetails, caseData);
-          updateData.case_timeline = timeline;
+          const details = caseData.case_details || '';
+          const newDetails = details ? `${details}\n\n${content}` : content;
+          updateData.case_details = newDetails;
+          
+          // 使用 LLM 梳理案件经过并生成时间线
+          try {
+            const timeline = await parseCaseTimeline(newDetails, caseData);
+            updateData.case_timeline = timeline;
+          } catch (error) {
+            console.error('Failed to parse case timeline:', error);
+            // 如果 LLM 解析失败，继续保存原始文本
+          }
         } catch (error) {
-          console.error('Failed to parse case timeline:', error);
-          // 如果 LLM 解析失败，继续保存原始文本
+          console.error('Failed to add case detail:', error);
+          throw new Error(`添加案件进展失败: ${error.message}`);
         }
         break;
       default:
         throw new Error(`Unknown info type: ${infoType}. Supported types: party, evidence, detail`);
     }
 
-    const updated = Case.update(id, updateData);
+    try {
+      const updated = Case.update(id, updateData);
 
-    // 记录更新
-    const stmt = db.prepare(`
-      INSERT INTO case_updates (case_id, update_type, description, old_value, new_value)
-      VALUES (?, ?, ?, ?, ?)
-    `);
-    stmt.run(
-      id,
-      '信息添加',
-      `添加了${infoType}信息`,
-      null,
-      content
-    );
+      // 记录更新
+      const stmt = db.prepare(`
+        INSERT INTO case_updates (case_id, update_type, description, old_value, new_value)
+        VALUES (?, ?, ?, ?, ?)
+      `);
+      stmt.run(
+        id,
+        '信息添加',
+        `添加了${infoType}信息`,
+        null,
+        content
+      );
 
-    return updated;
+      return updated;
+    } catch (error) {
+      console.error('Failed to update case:', error);
+      throw new Error(`更新案件记录失败: ${error.message}`);
+    }
   }
 };
 

@@ -2,17 +2,14 @@
   <div class="chat-interface">
     <div class="chat-header">
       <div class="header-left">
-        <button @click="goBack" class="back-button">
-          <FaArrowLeft />
-        </button>
         <h2>法律助手</h2>
       </div>
       <div class="header-actions">
-        <button @click="$router.push('/cases')" class="icon-button" title="案件列表">
-          <FaClipboardList />
+        <button @click="$router.push('/cases')" class="icon-button icon-button-list" title="案件列表">
+          <FaList />
         </button>
-        <button v-if="caseId" @click="viewCaseDetail" class="icon-button" title="案件详情">
-          <FaFileAlt />
+        <button v-if="caseId" @click="viewCaseDetail" class="icon-button icon-button-detail" title="案件详情">
+          <FaInfoCircle />
         </button>
         <button @click="$router.push('/my')" class="icon-button" title="我的">
           <FaUser />
@@ -27,7 +24,6 @@
     <!-- 推荐问题 - 始终显示在输入框上方 -->
     <div class="suggested-questions-container">
       <div class="suggested-questions">
-        <div class="suggested-questions-title">推荐问题</div>
         <div class="questions-grid">
           <button
             v-for="(question, index) in suggestedQuestions"
@@ -41,6 +37,14 @@
         </div>
       </div>
     </div>
+    <!-- 隐藏的文件输入 -->
+    <input
+      ref="fileInputRef"
+      type="file"
+      accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png"
+      style="display: none"
+      @change="handleFileSelect"
+    />
     <ChatInput @send="handleSend" :sending="isStreaming" />
   </div>
 </template>
@@ -48,7 +52,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { FaArrowLeft, FaClipboardList, FaFileAlt, FaUser } from 'vue-icons-plus/fa';
+import { FaList, FaInfoCircle, FaUser } from 'vue-icons-plus/fa';
 import MessageList from './MessageList.vue';
 import ChatInput from './ChatInput.vue';
 import api from '../api';
@@ -66,13 +70,16 @@ const props = defineProps({
 const messages = ref([]);
 const isStreaming = ref(false);
 const messagesContainer = ref(null);
+const fileInputRef = ref(null);
 let abortStream = null;
 
 // 推荐问题列表
 const suggestedQuestions = ref([
+  '立案',
   '更新案件记录',
-  '生成报告',
-  '汇总事件'
+  '生成起诉书',
+  '文件审核',
+  '案件分析'
 ]);
 
 // 加载历史消息的函数
@@ -264,15 +271,6 @@ onUnmounted(() => {
   }
 });
 
-const goBack = () => {
-  // 如果有案件ID，返回案件详情，否则返回案件列表
-  if (props.caseId) {
-    router.push(`/cases/${props.caseId}`);
-  } else {
-    router.push('/cases');
-  }
-};
-
 const viewCaseDetail = () => {
   router.push(`/cases/${props.caseId}`);
 };
@@ -282,7 +280,148 @@ const handleSuggestedQuestion = (question) => {
   if (isStreaming.value) {
     return;
   }
-  handleSend(question);
+  
+  // 如果是"文件审核"，触发文件选择
+  if (question === '文件审核') {
+    if (fileInputRef.value) {
+      fileInputRef.value.click();
+    }
+  } else {
+    handleSend(question);
+  }
+};
+
+// 处理文件选择
+const handleFileSelect = async (event) => {
+  const file = event.target.files[0];
+  if (!file) {
+    return;
+  }
+  
+  // 重置文件输入
+  event.target.value = '';
+  
+  // 检查文件大小（限制为10MB）
+  const maxSize = 10 * 1024 * 1024; // 10MB
+  if (file.size > maxSize) {
+    alert('文件大小不能超过10MB');
+    return;
+  }
+  
+  // 添加用户消息，显示文件信息
+  messages.value.push({
+    role: 'user',
+    content: `上传文件进行审核：${file.name} (${(file.size / 1024).toFixed(2)} KB)`,
+    timestamp: new Date()
+  });
+  
+  scrollToBottom();
+  
+  // 读取文件内容
+  try {
+    let fileContent = '';
+    const fileType = file.type || '';
+    
+    // 如果是文本文件，直接读取文本内容
+    if (fileType.startsWith('text/') || file.name.endsWith('.txt')) {
+      fileContent = await file.text();
+    } else if (fileType === 'application/pdf' || file.name.endsWith('.pdf')) {
+      // PDF文件，提示用户需要转换为文本
+      fileContent = `[PDF文件: ${file.name}，大小: ${(file.size / 1024).toFixed(2)} KB]\n\n注意：PDF文件需要先转换为文本格式才能进行审核。`;
+    } else if (fileType.includes('word') || file.name.endsWith('.doc') || file.name.endsWith('.docx')) {
+      // Word文件，提示用户需要转换为文本
+      fileContent = `[Word文件: ${file.name}，大小: ${(file.size / 1024).toFixed(2)} KB]\n\n注意：Word文件需要先转换为文本格式才能进行审核。`;
+    } else if (fileType.startsWith('image/')) {
+      // 图片文件，提示用户
+      fileContent = `[图片文件: ${file.name}，大小: ${(file.size / 1024).toFixed(2)} KB]\n\n注意：图片文件需要OCR识别后才能进行审核。`;
+    } else {
+      // 其他文件类型
+      fileContent = `[文件: ${file.name}，类型: ${fileType || '未知'}，大小: ${(file.size / 1024).toFixed(2)} KB]\n\n注意：此文件类型暂不支持直接审核。`;
+    }
+    
+    // 发送文件审核请求
+    const reviewMessage = `请审核以下文件内容：\n\n文件名：${file.name}\n文件大小：${(file.size / 1024).toFixed(2)} KB\n\n文件内容：\n${fileContent}`;
+    
+    // 添加 AI 消息占位符
+    const aiMessageIndex = messages.value.length;
+    messages.value.push({
+      role: 'assistant',
+      content: '',
+      loading: true,
+      timestamp: new Date()
+    });
+    
+    scrollToBottom();
+    isStreaming.value = true;
+    
+    // 用于累积内容的缓冲区
+    let contentBuffer = '';
+    let updateTimer = null;
+    
+    // 确保 caseId 正确传递
+    const caseIdToSend = props.caseId ? (typeof props.caseId === 'string' ? parseInt(props.caseId) : props.caseId) : null;
+    
+    abortStream = api.streamChat(
+      { message: reviewMessage, caseId: caseIdToSend },
+      (textChunk) => {
+        if (textChunk) {
+          contentBuffer += textChunk;
+          
+          if (messages.value[aiMessageIndex]) {
+            messages.value[aiMessageIndex].content = contentBuffer;
+            messages.value[aiMessageIndex].loading = false;
+          }
+          
+          if (updateTimer) {
+            cancelAnimationFrame(updateTimer);
+          }
+          updateTimer = requestAnimationFrame(() => {
+            nextTick(() => scrollToBottom());
+          });
+        }
+      },
+      (error) => {
+        if (messages.value[aiMessageIndex]) {
+          messages.value[aiMessageIndex].loading = false;
+        }
+        
+        let errorMsg = '文件审核失败';
+        if (error.message) {
+          errorMsg = error.message;
+        }
+        
+        if (messages.value[aiMessageIndex]) {
+          messages.value[aiMessageIndex].content = `❌ ${errorMsg}`;
+        }
+        
+        isStreaming.value = false;
+        abortStream = null;
+      },
+      () => {
+        if (updateTimer) {
+          cancelAnimationFrame(updateTimer);
+        }
+        if (messages.value[aiMessageIndex] && contentBuffer) {
+          messages.value[aiMessageIndex].content = contentBuffer;
+        }
+        if (messages.value[aiMessageIndex]) {
+          messages.value[aiMessageIndex].loading = false;
+        }
+        isStreaming.value = false;
+        abortStream = null;
+        contentBuffer = '';
+        scrollToBottom();
+      }
+    );
+  } catch (error) {
+    console.error('文件读取失败:', error);
+    messages.value.push({
+      role: 'assistant',
+      content: `❌ 文件读取失败: ${error.message}`,
+      timestamp: new Date()
+    });
+    scrollToBottom();
+  }
 };
 </script>
 
@@ -291,7 +430,7 @@ const handleSuggestedQuestion = (question) => {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background-color: #f5f5f5;
+  background: linear-gradient(to bottom, #f8f9fa 0%, #ffffff 100%);
   max-width: 100%;
   overflow: hidden;
 }
@@ -300,53 +439,26 @@ const handleSuggestedQuestion = (question) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
-  background-color: #fff;
-  border-bottom: 1px solid #e0e0e0;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  padding: 14px 20px;
+  background: linear-gradient(to bottom, #ffffff 0%, #fafbfc 100%);
+  border-bottom: 1px solid #e9ecef;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   flex-shrink: 0;
+  backdrop-filter: blur(10px);
 }
 
 .header-left {
   display: flex;
   align-items: center;
-  gap: 12px;
   flex: 1;
 }
 
-.back-button {
-  width: 36px;
-  height: 36px;
-  border: none;
-  background-color: #f0f0f0;
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s;
-  color: #666;
-  flex-shrink: 0;
-}
-
-.back-button svg {
-  width: 18px;
-  height: 18px;
-}
-
-.back-button:hover {
-  background-color: #e0e0e0;
-}
-
-.back-button:active {
-  background-color: #d0d0d0;
-}
-
 .chat-header h2 {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
-  color: #333;
+  color: #212529;
   margin: 0;
+  letter-spacing: -0.3px;
 }
 
 .header-actions {
@@ -355,19 +467,20 @@ const handleSuggestedQuestion = (question) => {
 }
 
 .icon-button {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border: none;
-  background-color: #f0f0f0;
-  border-radius: 8px;
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 10px;
   cursor: pointer;
   font-size: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.2s;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   -webkit-tap-highlight-color: transparent;
-  color: #666;
+  color: #495057;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .icon-button svg {
@@ -376,11 +489,40 @@ const handleSuggestedQuestion = (question) => {
 }
 
 .icon-button:hover {
-  background-color: #e0e0e0;
+  background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 
 .icon-button:active {
-  background-color: #d0d0d0;
+  transform: translateY(0);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* 列表图标特殊样式 - 蓝色背景，更明显的列表图标 */
+.icon-button-list {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+  color: #1976d2;
+  box-shadow: 0 2px 6px rgba(25, 118, 210, 0.2);
+}
+
+.icon-button-list:hover {
+  background: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+  color: #1565c0;
+  box-shadow: 0 4px 10px rgba(25, 118, 210, 0.3);
+}
+
+/* 详情图标特殊样式 - 橙色背景，更明显的信息图标 */
+.icon-button-detail {
+  background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+  color: #f57c00;
+  box-shadow: 0 2px 6px rgba(245, 124, 0, 0.2);
+}
+
+.icon-button-detail:hover {
+  background: linear-gradient(135deg, #ffe0b2 0%, #ffcc80 100%);
+  color: #e65100;
+  box-shadow: 0 4px 10px rgba(245, 124, 0, 0.3);
 }
 
 /* 移动端适配 */
@@ -391,16 +533,6 @@ const handleSuggestedQuestion = (question) => {
 
   .header-left {
     gap: 8px;
-  }
-
-  .back-button {
-    width: 32px;
-    height: 32px;
-  }
-
-  .back-button svg {
-    width: 16px;
-    height: 16px;
   }
 
   .chat-header h2 {
@@ -419,82 +551,85 @@ const handleSuggestedQuestion = (question) => {
   overflow-y: auto;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
-  padding: 0;
+  padding: 20px 0 12px 0;
+  position: relative;
+  z-index: 1;
 }
 
 .suggested-questions-container {
   flex-shrink: 0;
-  background: linear-gradient(to bottom, #fafbfc 0%, #ffffff 100%);
-  border-top: 1px solid #e8eaed;
-  padding: 12px 0 0 0;
+  background: linear-gradient(to bottom, #f8f9fa 0%, #ffffff 100%);
+  border-top: 1px solid #e9ecef;
+  padding: 20px 0 16px 0;
+  position: relative;
+  z-index: 10;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.02);
 }
 
 .suggested-questions {
-  padding: 0 20px 12px 20px;
+  padding: 0 20px 0 20px;
   max-width: 800px;
   margin: 0 auto;
-}
-
-.suggested-questions-title {
-  font-size: 12px;
-  color: #8e9297;
-  margin-bottom: 10px;
-  font-weight: 500;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
 }
 
 .questions-grid {
   display: flex;
   flex-direction: row;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  width: 100%;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.questions-grid::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }
 
 .question-button {
-  padding: 8px 16px;
-  background-color: #ffffff;
-  border: 1px solid #e1e4e8;
-  border-radius: 18px;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  border: 1.5px solid #dee2e6;
+  border-radius: 20px;
   cursor: pointer;
   text-align: center;
   font-size: 13px;
-  color: #24292f;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  color: #495057;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   white-space: nowrap;
-  flex-shrink: 0;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  font-weight: 400;
+  flex: 0 0 auto;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  font-weight: 500;
 }
 
 .question-button:hover:not(:disabled) {
-  background-color: #f6f8fa;
+  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
   border-color: #007bff;
-  color: #007bff;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0, 123, 255, 0.12);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 123, 255, 0.2);
 }
 
 .question-button:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px rgba(0, 123, 255, 0.15);
 }
 
 .question-button:disabled {
-  opacity: 0.4;
+  opacity: 0.5;
   cursor: not-allowed;
-  background-color: #f6f8fa;
+  background: #f8f9fa;
+  border-color: #e9ecef;
 }
 
 /* 移动端适配 */
 @media (max-width: 768px) {
-  .suggested-questions {
-    padding: 0 16px 10px 16px;
+  .suggested-questions-container {
+    padding: 16px 0 12px 0;
   }
 
-  .suggested-questions-title {
-    font-size: 11px;
-    margin-bottom: 8px;
+  .suggested-questions {
+    padding: 0 16px 0 16px;
   }
 
   .questions-grid {
@@ -502,9 +637,9 @@ const handleSuggestedQuestion = (question) => {
   }
 
   .question-button {
-    padding: 7px 14px;
+    padding: 8px 12px;
     font-size: 12px;
-    border-radius: 16px;
+    border-radius: 18px;
   }
 }
 </style>

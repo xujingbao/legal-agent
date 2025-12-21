@@ -78,22 +78,22 @@
         <h2>案件材料</h2>
         
         <!-- 分类标签页 -->
-        <div class="tabs-container">
-          <div class="tabs-header">
-            <button
-              v-for="tab in tabs"
-              :key="tab.key"
-              @click="activeTab = tab.key"
-              :class="['tab-button', { active: activeTab === tab.key }]"
-            >
-              <component :is="tab.icon" class="tab-icon" />
-              <span class="tab-label">{{ tab.label }}</span>
-              <span v-if="getTabCount(tab.key) > 0" class="tab-count">{{ getTabCount(tab.key) }}</span>
-            </button>
-          </div>
-          
-          <!-- 标签页内容 -->
-          <div class="tabs-content">
+        <div class="tabs-header">
+          <button
+            v-for="tab in tabs"
+            :key="tab.key"
+            @click="activeTab = tab.key"
+            :class="['tab-button', { active: activeTab === tab.key }]"
+            :title="tab.description || tab.label"
+          >
+            <component :is="tab.icon" class="tab-icon" />
+            <span class="tab-label">{{ tab.label }}</span>
+            <span v-if="getTabCount(tab.key) > 0" class="tab-count">{{ getTabCount(tab.key) }}</span>
+          </button>
+        </div>
+        
+        <!-- 标签页内容 -->
+        <div class="tabs-content">
             <!-- 证据材料 -->
             <div v-show="activeTab === 'evidence'" class="tab-panel">
               <div v-if="getTabCount('evidence') === 0" class="empty">
@@ -197,7 +197,6 @@
                 </div>
               </div>
             </div>
-          </div>
         </div>
       </div>
     </div>
@@ -230,10 +229,30 @@ const activeTab = ref('evidence');
 
 // 分类标签配置
 const tabs = [
-  { key: 'evidence', label: '证据材料', icon: FaPaperclip },
-  { key: 'litigation', label: '诉讼材料', icon: FaGavel },
-  { key: 'report', label: '分析报告', icon: FaChartBar },
-  { key: 'attachment', label: '其他附件', icon: FaFolder }
+  { 
+    key: 'evidence', 
+    label: '证据材料', 
+    icon: FaPaperclip,
+    description: '查看案件相关的证据材料，如合同、票据、照片等'
+  },
+  { 
+    key: 'litigation', 
+    label: '诉讼材料', 
+    icon: FaGavel,
+    description: '查看已生成的诉讼材料，如起诉书、答辩状等'
+  },
+  { 
+    key: 'report', 
+    label: '分析报告', 
+    icon: FaChartBar,
+    description: '查看案件分析报告和风险评估'
+  },
+  { 
+    key: 'attachment', 
+    label: '其他附件', 
+    icon: FaFolder,
+    description: '查看其他相关文档和参考资料'
+  }
 ];
 
 // 空状态图标配置
@@ -350,6 +369,7 @@ const getTabDocuments = (tabKey) => {
   align-items: center;
   gap: 16px;
   margin-bottom: 24px;
+  flex-wrap: nowrap;
 }
 
 /* 统一按钮基础样式 */
@@ -381,6 +401,8 @@ const getTabDocuments = (tabKey) => {
 .back-button {
   background-color: #f0f0f0;
   color: #333;
+  flex-shrink: 0;
+  align-self: center;
 }
 
 .back-button:hover {
@@ -397,6 +419,8 @@ const getTabDocuments = (tabKey) => {
   font-weight: 600;
   color: #333;
   flex: 1;
+  margin: 0;
+  align-self: center;
 }
 
 .case-header-section {
@@ -653,10 +677,6 @@ const getTabDocuments = (tabKey) => {
   color: #333;
 }
 
-.tabs-container {
-  width: 100%;
-}
-
 .tabs-header {
   display: flex;
   gap: 0;
@@ -670,23 +690,24 @@ const getTabDocuments = (tabKey) => {
 
 .tab-button {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 12px 12px;
+  padding: 12px 8px;
   border: none;
   background: transparent;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;
   color: #666;
-  transition: all 0.2s;
-  white-space: nowrap;
+  transition: all 0.3s ease;
   position: relative;
-  margin-bottom: -2px;
+  margin-bottom: -3px;
   flex: 1;
   min-width: 0;
+  border-radius: 8px 8px 0 0;
 }
 
 .tab-button:hover {
@@ -698,27 +719,42 @@ const getTabDocuments = (tabKey) => {
   color: #007bff;
   border-bottom-color: #007bff;
   font-weight: 600;
+  background-color: #f0f7ff;
 }
 
 .tab-icon {
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
+  color: #666;
+  transition: all 0.3s ease;
+}
+
+.tab-button:hover .tab-icon {
+  color: #007bff;
+}
+
+.tab-button.active .tab-icon {
+  color: #007bff;
 }
 
 .tab-label {
   white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.2;
 }
 
 .tab-count {
   background-color: #e3f2fd;
   color: #1976d2;
-  padding: 2px 8px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 500;
-  min-width: 20px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  min-width: 18px;
   text-align: center;
+  line-height: 1.4;
+  margin-top: 2px;
 }
 
 .tab-button.active .tab-count {
@@ -829,16 +865,25 @@ const getTabDocuments = (tabKey) => {
   }
 
   .page-header {
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-wrap: nowrap;
+    gap: 12px;
+    align-items: center;
   }
 
   .page-header h1 {
     font-size: 20px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* 移动端返回按钮样式 */
+  .back-button {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    font-size: 13px;
   }
 
   /* 移动端统一按钮样式 */
-  .back-button,
   .chat-button,
   .close-button {
     width: 100%;
@@ -869,13 +914,23 @@ const getTabDocuments = (tabKey) => {
   }
 
   .tab-button {
-    padding: 10px 14px;
-    font-size: 13px;
+    padding: 10px 6px;
+    font-size: 12px;
+    gap: 4px;
   }
 
   .tab-icon {
-    width: 14px;
-    height: 14px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .tab-label {
+    font-size: 11px;
+  }
+
+  .tab-count {
+    font-size: 9px;
+    padding: 1px 5px;
   }
 
   .tab-count {

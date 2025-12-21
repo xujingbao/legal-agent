@@ -86,13 +86,42 @@ export const functionCalling = {
   },
 
   async addCaseInfo(args) {
-    const { case_id, info_type, content } = args;
-    const updated = await caseService.addCaseInfo(case_id, info_type, content);
-    return {
-      success: true,
-      message: `已添加案件信息`,
-      case: updated
-    };
+    try {
+      const { case_id, info_type, content } = args;
+      
+      // 验证参数
+      if (!case_id) {
+        return {
+          success: false,
+          message: '案件ID不能为空'
+        };
+      }
+      if (!info_type) {
+        return {
+          success: false,
+          message: '信息类型不能为空'
+        };
+      }
+      if (!content) {
+        return {
+          success: false,
+          message: '内容不能为空'
+        };
+      }
+      
+      const updated = await caseService.addCaseInfo(case_id, info_type, content);
+      return {
+        success: true,
+        message: `已成功添加${info_type}信息`,
+        case: updated
+      };
+    } catch (error) {
+      console.error('addCaseInfo error:', error);
+      return {
+        success: false,
+        message: error.message || '添加案件信息失败，请稍后重试'
+      };
+    }
   },
 
   async generateDocument(args, res) {

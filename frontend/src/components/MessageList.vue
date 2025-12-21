@@ -39,13 +39,13 @@ watch(() => props.messages, () => {
 
 <style scoped>
 .message-list {
-  padding: 16px;
+  padding: 20px;
 }
 
 /* 移动端适配 */
 @media (max-width: 768px) {
   .message-list {
-    padding: 12px;
+    padding: 16px;
   }
 }
 </style>

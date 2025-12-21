@@ -47,9 +47,9 @@ const props = defineProps({
 <style scoped>
 .message-item {
   display: flex;
-  gap: 12px;
-  margin-bottom: 16px;
-  animation: fadeIn 0.3s ease-in;
+  gap: 14px;
+  margin-bottom: 20px;
+  animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @keyframes fadeIn {
@@ -68,16 +68,17 @@ const props = defineProps({
 }
 
 .message-avatar {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background-color: #e0e0e0;
+  background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   font-size: 20px;
-  color: #666;
+  color: #6c757d;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
 }
 
 .message-avatar svg {
@@ -86,8 +87,9 @@ const props = defineProps({
 }
 
 .message-user .message-avatar {
-  background-color: #007bff;
+  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
   color: #fff;
+  box-shadow: 0 3px 8px rgba(0, 123, 255, 0.25);
 }
 
 .message-content {
@@ -102,26 +104,29 @@ const props = defineProps({
 }
 
 .message-text {
-  background-color: #fff;
-  padding: 12px 16px;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  padding: 14px 18px;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
   word-wrap: break-word;
-  line-height: 1.6;
+  line-height: 1.7;
   min-height: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.04);
 }
 
 .message-user .message-text {
-  background-color: #007bff;
+  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
   color: #fff;
   display: inline-block;
   width: fit-content;
   max-width: 100%;
+  box-shadow: 0 3px 12px rgba(0, 123, 255, 0.3), 0 2px 6px rgba(0, 123, 255, 0.2);
+  border: none;
 }
 
 .message-assistant .message-text {
-  background-color: #fff;
-  color: #333;
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  color: #212529;
 }
 
 .message-loading {

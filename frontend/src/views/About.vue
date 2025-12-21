@@ -404,13 +404,52 @@ const currentDate = computed(() => {
   }
 
   .scenarios-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  
+  .scenario-item {
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .features-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
   }
 
   .feature-item {
     flex-direction: column;
     align-items: center;
+    gap: 8px;
+  }
+  
+  .feature-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+  
+  .feature-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .feature-content {
+    width: 100%;
+    text-align: left;
+  }
+  
+  .feature-content h4 {
+    font-size: 14px;
+    margin-bottom: 4px;
     text-align: center;
+  }
+  
+  .feature-content p {
+    font-size: 12px;
+    text-align: left;
   }
 }
 </style>
