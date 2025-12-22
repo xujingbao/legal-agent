@@ -1,5 +1,5 @@
 <template>
-  <div class="chat-input-area">
+  <div class="chat-input-area" ref="chatInputArea">
     <div class="input-container-wrapper">
       <div class="input-container">
         <textarea
@@ -44,6 +44,39 @@ const emit = defineEmits(['send']);
 
 const inputText = ref('');
 const textareaRef = ref(null);
+const chatInputArea = ref(null);
+const isMobile = ref(false);
+const viewportHeight = ref(0);
+
+// 检测是否为移动端
+const checkMobile = () => {
+  isMobile.value = window.innerWidth <= 768;
+  viewportHeight.value = window.visualViewport?.height || window.innerHeight;
+};
+
+// 监听视口高度变化（虚拟键盘弹出/收起）
+const handleViewportResize = () => {
+  if (isMobile.value && window.visualViewport) {
+    viewportHeight.value = window.visualViewport.height;
+    // 更新 CSS 变量，让输入框始终在键盘上方
+    if (chatInputArea.value) {
+      const availableHeight = window.visualViewport.height;
+      const windowHeight = window.innerHeight;
+      const keyboardHeight = windowHeight - availableHeight;
+      
+      // 如果键盘弹出，调整输入框位置
+      if (keyboardHeight > 0) {
+        // 键盘已弹出，输入框应该固定在视口底部
+        chatInputArea.value.style.bottom = '0';
+        chatInputArea.value.style.transform = 'translateY(0)';
+      } else {
+        // 键盘收起，输入框在正常位置
+        chatInputArea.value.style.bottom = '0';
+        chatInputArea.value.style.transform = 'translateY(0)';
+      }
+    }
+  }
+};
 
 const handleSend = () => {
   if (!inputText.value.trim() || props.sending) return;
@@ -66,24 +99,46 @@ watch(inputText, () => {
 
 // 移动端：当输入框获得焦点时，确保其可见
 const handleFocus = () => {
-  if (window.innerWidth <= 768 && textareaRef.value) {
+  if (isMobile.value && textareaRef.value) {
     // 延迟一下，等待虚拟键盘弹出
     setTimeout(() => {
+      if (window.visualViewport) {
+        viewportHeight.value = window.visualViewport.height;
+      }
+      // 确保输入框滚动到可见区域
       textareaRef.value?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }, 300);
   }
 };
 
 onMounted(() => {
+  checkMobile();
+  
   if (textareaRef.value) {
     textareaRef.value.addEventListener('focus', handleFocus);
   }
+  
+  // 监听视口变化
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', handleViewportResize);
+    window.visualViewport.addEventListener('scroll', handleViewportResize);
+  }
+  
+  // 监听窗口大小变化
+  window.addEventListener('resize', checkMobile);
 });
 
 onUnmounted(() => {
   if (textareaRef.value) {
     textareaRef.value.removeEventListener('focus', handleFocus);
   }
+  
+  if (window.visualViewport) {
+    window.visualViewport.removeEventListener('resize', handleViewportResize);
+    window.visualViewport.removeEventListener('scroll', handleViewportResize);
+  }
+  
+  window.removeEventListener('resize', checkMobile);
 });
 </script>
 
@@ -234,9 +289,18 @@ onUnmounted(() => {
 @media (max-width: 768px) {
   .chat-input-area {
     padding: 16px 16px calc(20px + env(safe-area-inset-bottom)) 16px;
-    /* 添加底部安全区域，防止被浏览器UI遮挡 */
-    position: relative;
-    z-index: 100;
+    /* 在移动端使用固定定位，确保输入框始终在键盘上方 */
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    /* 使用视口高度变量，动态调整位置 */
+    transform: translateY(0);
+    /* 确保输入框在键盘上方 */
+    max-width: 100%;
+    margin: 0;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
   }
 
   .input-container {

@@ -22,7 +22,7 @@
       />
     </div>
     <!-- 推荐问题 - 始终显示在输入框上方 -->
-    <div class="suggested-questions-container">
+    <div class="suggested-questions-container" ref="suggestedQuestionsRef" :style="suggestedQuestionsStyle">
       <div class="suggested-questions">
         <div class="questions-grid">
           <button
@@ -71,6 +71,7 @@ const messages = ref([]);
 const isStreaming = ref(false);
 const messagesContainer = ref(null);
 const fileInputRef = ref(null);
+const suggestedQuestionsRef = ref(null);
 let abortStream = null;
 
 // 推荐问题列表
@@ -113,9 +114,48 @@ const loadHistory = async (caseId) => {
   }
 };
 
+// 计算推荐问题区域的样式（移动端动态定位）
+const suggestedQuestionsStyle = ref({});
+let resizeObserver = null;
+
+// 更新推荐问题区域位置
+const updateSuggestedQuestionsPosition = () => {
+  if (window.innerWidth <= 768) {
+    // 查找输入框元素
+    const chatInputArea = document.querySelector('.chat-input-area');
+    if (chatInputArea && suggestedQuestionsRef.value) {
+      const inputHeight = chatInputArea.offsetHeight;
+      suggestedQuestionsStyle.value = {
+        bottom: `${inputHeight}px`
+      };
+    }
+  } else {
+    suggestedQuestionsStyle.value = {};
+  }
+};
+
 onMounted(async () => {
   // 初始加载历史对话
   await loadHistory(props.caseId);
+  
+  // 更新推荐问题位置
+  await nextTick();
+  updateSuggestedQuestionsPosition();
+  
+  // 使用 ResizeObserver 监听输入框高度变化
+  const chatInputArea = document.querySelector('.chat-input-area');
+  if (chatInputArea && window.ResizeObserver) {
+    resizeObserver = new ResizeObserver(() => {
+      updateSuggestedQuestionsPosition();
+    });
+    resizeObserver.observe(chatInputArea);
+  }
+  
+  // 监听窗口大小变化和视口变化
+  window.addEventListener('resize', updateSuggestedQuestionsPosition);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateSuggestedQuestionsPosition);
+  }
 });
 
 // 监听 caseId 变化，重新加载历史消息
@@ -268,6 +308,13 @@ watch(() => messages.value.length, () => {
 onUnmounted(() => {
   if (abortStream) {
     abortStream();
+  }
+  if (resizeObserver) {
+    resizeObserver.disconnect();
+  }
+  window.removeEventListener('resize', updateSuggestedQuestionsPosition);
+  if (window.visualViewport) {
+    window.visualViewport.removeEventListener('resize', updateSuggestedQuestionsPosition);
   }
 });
 
@@ -532,6 +579,8 @@ const handleFileSelect = async (event) => {
     /* 确保在移动端使用正确的视口高度 */
     min-height: 100vh;
     min-height: 100dvh;
+    /* 为固定定位的输入框预留空间 */
+    padding-bottom: 0;
   }
 
   .chat-header {
@@ -555,6 +604,23 @@ const handleFileSelect = async (event) => {
 
   .chat-messages {
     padding: 16px 0 8px 0;
+    /* 为固定定位的输入框和推荐问题预留空间 */
+    padding-bottom: calc(180px + env(safe-area-inset-bottom));
+  }
+
+  .suggested-questions-container {
+    /* 在移动端也使用固定定位，确保在输入框上方，紧挨着输入框 */
+    position: fixed;
+    /* bottom 值由 JavaScript 动态计算，确保紧挨着输入框 */
+    left: 0;
+    right: 0;
+    z-index: 999;
+    max-width: 100%;
+    margin: 0;
+    background: linear-gradient(to bottom, #f8f9fa 0%, #ffffff 100%);
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+    /* 移除底部 padding，让推荐问题紧挨着输入框 */
+    padding-bottom: 0;
   }
 }
 
@@ -638,11 +704,13 @@ const handleFileSelect = async (event) => {
 /* 移动端适配 */
 @media (max-width: 768px) {
   .suggested-questions-container {
-    padding: 16px 0 12px 0;
+    padding: 12px 0 0 0;
+    /* 移除底部 padding，让推荐问题紧挨着输入框 */
   }
 
   .suggested-questions {
     padding: 0 16px 0 16px;
+    max-width: 100%;
   }
 
   .questions-grid {
