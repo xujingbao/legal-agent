@@ -49,21 +49,8 @@ else
     echo "✅ 前端构建产物已存在"
 fi
 
-# 检查后端 node_modules 是否存在，如果不存在则先安装后端依赖
-if [ ! -d "$PROJECT_ROOT/backend/node_modules" ]; then
-    echo "⚠️  后端依赖不存在，正在安装后端依赖..."
-    cd "$PROJECT_ROOT/backend"
-    pnpm install --prod --frozen-lockfile
-    if [ $? -ne 0 ]; then
-        echo "❌ 后端依赖安装失败，请先手动安装："
-        echo "   cd backend && pnpm install --prod"
-        exit 1
-    fi
-    cd "$PROJECT_ROOT"
-    echo "✅ 后端依赖安装完成"
-else
-    echo "✅ 后端依赖已存在"
-fi
+# 注意：后端依赖将在 Docker 容器内安装，无需在本地预先安装
+echo "ℹ️  后端依赖将在 Docker 容器内安装（自动编译 better-sqlite3）"
 
 cd "$PROJECT_ROOT"
 # 构建镜像，同时打上版本号标签
