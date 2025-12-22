@@ -28,6 +28,7 @@ html, body {
 #app {
   width: 100%;
   height: 100vh;
+  height: 100dvh; /* 使用动态视口高度，适配移动浏览器 */
   overflow: hidden;
 }
 

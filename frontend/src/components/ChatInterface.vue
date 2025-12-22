@@ -430,6 +430,7 @@ const handleFileSelect = async (event) => {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh; /* 使用动态视口高度，适配移动浏览器 */
   background: linear-gradient(to bottom, #f8f9fa 0%, #ffffff 100%);
   max-width: 100%;
   overflow: hidden;
@@ -527,8 +528,15 @@ const handleFileSelect = async (event) => {
 
 /* 移动端适配 */
 @media (max-width: 768px) {
+  .chat-interface {
+    /* 确保在移动端使用正确的视口高度 */
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
   .chat-header {
     padding: 10px 12px;
+    padding-top: calc(10px + env(safe-area-inset-top));
   }
 
   .header-left {
@@ -544,6 +552,10 @@ const handleFileSelect = async (event) => {
     height: 32px;
     font-size: 16px;
   }
+
+  .chat-messages {
+    padding: 16px 0 8px 0;
+  }
 }
 
 .chat-messages {
@@ -554,6 +566,7 @@ const handleFileSelect = async (event) => {
   padding: 20px 0 12px 0;
   position: relative;
   z-index: 1;
+  min-height: 0; /* 确保 flex 子元素可以正确收缩 */
 }
 
 .suggested-questions-container {

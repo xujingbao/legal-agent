@@ -16,6 +16,7 @@ import TabBar from './TabBar.vue';
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh; /* 使用动态视口高度，适配移动浏览器 */
   overflow: hidden;
 }
 

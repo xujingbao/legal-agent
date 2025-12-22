@@ -6,6 +6,7 @@
           v-model="inputText"
           @keydown.enter.exact.prevent="handleSend"
           @keydown.enter.shift.exact="inputText += '\n'"
+          @focus="handleFocus"
           placeholder="给 AI 发送消息..."
           rows="1"
           ref="textareaRef"
@@ -30,7 +31,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted, onUnmounted } from 'vue';
 
 const props = defineProps({
   sending: {
@@ -60,6 +61,28 @@ watch(inputText, () => {
   if (textareaRef.value) {
     textareaRef.value.style.height = 'auto';
     textareaRef.value.style.height = `${Math.min(textareaRef.value.scrollHeight, 120)}px`;
+  }
+});
+
+// 移动端：当输入框获得焦点时，确保其可见
+const handleFocus = () => {
+  if (window.innerWidth <= 768 && textareaRef.value) {
+    // 延迟一下，等待虚拟键盘弹出
+    setTimeout(() => {
+      textareaRef.value?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }, 300);
+  }
+};
+
+onMounted(() => {
+  if (textareaRef.value) {
+    textareaRef.value.addEventListener('focus', handleFocus);
+  }
+});
+
+onUnmounted(() => {
+  if (textareaRef.value) {
+    textareaRef.value.removeEventListener('focus', handleFocus);
   }
 });
 </script>
@@ -210,7 +233,10 @@ watch(inputText, () => {
 /* 移动端适配 */
 @media (max-width: 768px) {
   .chat-input-area {
-    padding: 16px 16px 20px 16px;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom)) 16px;
+    /* 添加底部安全区域，防止被浏览器UI遮挡 */
+    position: relative;
+    z-index: 100;
   }
 
   .input-container {
