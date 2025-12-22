@@ -37,3 +37,9 @@ yarn-error.log*
 upload.sh
 android/app/build/*
 
+# Large files and archives (Docker images, tar files)
+*.tar
+*.tar.gz
+*.zip
+legal-agent.tar
+
