@@ -33,6 +33,18 @@
             <span class="case-date">{{ formatDate(caseItem.created_at) }}</span>
           </div>
           <p v-if="caseItem.background" class="case-background">{{ caseItem.background }}</p>
+          <div v-if="caseItem._completeness != null" class="case-completeness">
+            <div class="mini-progress-bar">
+              <div 
+                class="mini-progress-fill" 
+                :style="{ width: caseItem._completeness + '%' }"
+                :class="getCompletenessClass(caseItem._completeness)"
+              ></div>
+            </div>
+            <span class="completeness-text" :class="getCompletenessClass(caseItem._completeness)">
+              {{ caseItem._completeness }}%
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -58,6 +70,13 @@ const loadCases = async () => {
     loading.value = true;
     const { cases: caseList } = await api.getCases();
     cases.value = caseList;
+    
+    // 异步加载每个案件的完整度
+    for (const c of cases.value) {
+      api.getCaseCompleteness(c.id).then(({ completeness }) => {
+        c._completeness = completeness.score;
+      }).catch(() => {});
+    }
   } catch (error) {
     console.error('Failed to load cases:', error);
   } finally {
@@ -76,6 +95,12 @@ const goToChat = () => {
 const formatDate = (dateString) => {
   const date = new Date(dateString);
   return date.toLocaleDateString('zh-CN');
+};
+
+const getCompletenessClass = (score) => {
+  if (score >= 80) return 'level-high';
+  if (score >= 50) return 'level-medium';
+  return 'level-low';
 };
 
 const handleDelete = async (id) => {
@@ -237,6 +262,42 @@ const handleDelete = async (id) => {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+.case-completeness {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.mini-progress-bar {
+  flex: 1;
+  height: 4px;
+  background-color: #e0e0e0;
+  border-radius: 2px;
+  overflow: hidden;
+  max-width: 120px;
+}
+
+.mini-progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s ease;
+}
+
+.mini-progress-fill.level-high { background-color: #388e3c; }
+.mini-progress-fill.level-medium { background-color: #f57c00; }
+.mini-progress-fill.level-low { background-color: #d32f2f; }
+
+.completeness-text {
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.completeness-text.level-high { color: #388e3c; }
+.completeness-text.level-medium { color: #f57c00; }
+.completeness-text.level-low { color: #d32f2f; }
 
 .delete-button {
   background: none;

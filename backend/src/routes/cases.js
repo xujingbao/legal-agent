@@ -2,6 +2,7 @@ import express from 'express';
 import { Case } from '../models/Case.js';
 import { Document } from '../models/Document.js';
 import { ChatHistory } from '../models/ChatHistory.js';
+import { contextService } from '../services/contextService.js';
 import db from '../db/index.js';
 
 const router = express.Router();
@@ -45,6 +46,38 @@ router.get('/:id/documents', (req, res) => {
   try {
     const documents = Document.getByCaseId(parseInt(req.params.id));
     res.json({ success: true, documents });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// 获取案件活动记录 (case_updates)
+router.get('/:id/updates', (req, res) => {
+  try {
+    const id = parseInt(req.params.id);
+    const limit = parseInt(req.query.limit) || 50;
+    const stmt = db.prepare(`
+      SELECT * FROM case_updates
+      WHERE case_id = ?
+      ORDER BY created_at DESC
+      LIMIT ?
+    `);
+    const updates = stmt.all(id, limit);
+    res.json({ success: true, updates });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// 获取案件完整度分析
+router.get('/:id/completeness', (req, res) => {
+  try {
+    const caseData = Case.getById(parseInt(req.params.id));
+    if (!caseData) {
+      return res.status(404).json({ error: 'Case not found' });
+    }
+    const completeness = contextService.analyzeCaseCompleteness(caseData);
+    res.json({ success: true, completeness });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -98,6 +131,10 @@ router.delete('/:id', (req, res) => {
     if (!caseData) {
       throw new Error('Case not found');
     }
+    
+    // 删除关联的摘要缓存
+    const deleteSummariesStmt = db.prepare('DELETE FROM conversation_summaries WHERE case_id = ?');
+    deleteSummariesStmt.run(id);
     
     // 删除关联的更新记录
     const deleteUpdatesStmt = db.prepare('DELETE FROM case_updates WHERE case_id = ?');

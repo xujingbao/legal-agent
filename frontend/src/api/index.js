@@ -134,6 +134,16 @@ export default {
     return data;
   },
 
+  async getCaseUpdates(id, limit = 50) {
+    const { data } = await api.get(`/cases/${id}/updates`, { params: { limit } });
+    return data;
+  },
+
+  async getCaseCompleteness(id) {
+    const { data } = await api.get(`/cases/${id}/completeness`);
+    return data;
+  },
+
   async deleteCase(id) {
     const { data } = await api.delete(`/cases/${id}`);
     return data;

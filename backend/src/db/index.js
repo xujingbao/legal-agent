@@ -97,12 +97,26 @@ function initDatabase() {
     );
   `);
 
+  // conversation_summaries 表：对话摘要缓存
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS conversation_summaries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      case_id INTEGER NOT NULL,
+      message_count INTEGER NOT NULL,
+      summary TEXT NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (case_id) REFERENCES cases(id),
+      UNIQUE(case_id, message_count)
+    );
+  `);
+
   // 创建索引
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_chat_history_case_id ON chat_history(case_id);
     CREATE INDEX IF NOT EXISTS idx_documents_case_id ON documents(case_id);
     CREATE INDEX IF NOT EXISTS idx_case_updates_case_id ON case_updates(case_id);
     CREATE INDEX IF NOT EXISTS idx_user_profile_category ON user_profile(category);
+    CREATE INDEX IF NOT EXISTS idx_conversation_summaries_case_id ON conversation_summaries(case_id);
   `);
 }
 

@@ -73,6 +73,40 @@
         </div>
       </div>
 
+      <!-- 案件完整度 -->
+      <div v-if="completeness" class="completeness-card">
+        <div class="completeness-header">
+          <h3>案件完整度</h3>
+          <span class="completeness-score" :class="completenessLevel">{{ completeness.score }}%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" :style="{ width: completeness.score + '%' }" :class="completenessLevel"></div>
+        </div>
+        <div class="completeness-details">
+          <div v-if="completeness.filled.length > 0" class="filled-items">
+            <span v-for="item in completeness.filled" :key="item" class="tag tag-filled">{{ item }}</span>
+          </div>
+          <div v-if="completeness.missing.length > 0" class="missing-items">
+            <span class="missing-label">待补充：</span>
+            <span v-for="item in completeness.missing" :key="item" class="tag tag-missing">{{ item }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 活动记录 -->
+      <div v-if="caseUpdates.length > 0" class="activity-card">
+        <h3>操作记录</h3>
+        <div class="activity-list">
+          <div v-for="update in caseUpdates" :key="update.id" class="activity-item">
+            <div class="activity-dot" :class="'type-' + getUpdateTypeClass(update.update_type)"></div>
+            <div class="activity-body">
+              <div class="activity-desc">{{ update.description }}</div>
+              <div class="activity-time">{{ formatDate(update.created_at) }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 文档材料分类区域 -->
       <div class="documents-section">
         <h2>案件材料</h2>
@@ -204,7 +238,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { 
   FaArrowLeft, 
@@ -226,6 +260,8 @@ const caseData = ref(null);
 const documents = ref([]);
 const loading = ref(true);
 const activeTab = ref('evidence');
+const completeness = ref(null);
+const caseUpdates = ref([]);
 
 // 分类标签配置
 const tabs = [
@@ -283,7 +319,7 @@ const timelineItems = computed(() => {
 
 onMounted(async () => {
   await loadCaseDetail();
-  await loadDocuments();
+  await Promise.all([loadDocuments(), loadCompleteness(), loadUpdates()]);
 });
 
 const loadCaseDetail = async () => {
@@ -301,9 +337,27 @@ const loadCaseDetail = async () => {
 const loadDocuments = async () => {
   try {
     const { documents: docs } = await api.getCaseDocuments(route.params.id);
-    documents.value = docs;
+    documents.value = docs || [];
   } catch (error) {
     console.error('Failed to load documents:', error);
+  }
+};
+
+const loadCompleteness = async () => {
+  try {
+    const { completeness: c } = await api.getCaseCompleteness(route.params.id);
+    completeness.value = c;
+  } catch (error) {
+    console.error('Failed to load completeness:', error);
+  }
+};
+
+const loadUpdates = async () => {
+  try {
+    const { updates } = await api.getCaseUpdates(route.params.id, 20);
+    caseUpdates.value = updates || [];
+  } catch (error) {
+    console.error('Failed to load updates:', error);
   }
 };
 
@@ -337,18 +391,42 @@ const formatDate = (dateString) => {
   return date.toLocaleString('zh-CN');
 };
 
-// 获取指定分类的文档数量（暂时返回0，后续实现逻辑）
-const getTabCount = (tabKey) => {
-  // TODO: 根据文档类型分类统计
-  // 暂时返回0，后续实现分类逻辑
-  return 0;
+const DOC_TYPE_MAP = {
+  evidence: ['证据', '证据材料', '合同', '票据', '照片', '截图', '录音', '录像', '鉴定'],
+  litigation: ['起诉书', '答辩状', '反诉状', '上诉状', '申请书', '代理词', '辩护词', '意见书'],
+  report: ['分析报告', '风险评估', '案件分析', '法律意见', '咨询意见', '评估报告'],
 };
 
-// 获取指定分类的文档列表（暂时返回空数组，后续实现逻辑）
+function classifyDocument(doc) {
+  const docType = (doc.doc_type || '').toLowerCase();
+  const title = (doc.title || '').toLowerCase();
+  const text = docType + title;
+
+  for (const [category, keywords] of Object.entries(DOC_TYPE_MAP)) {
+    if (keywords.some(kw => text.includes(kw))) return category;
+  }
+  return 'attachment';
+}
+
+const getTabCount = (tabKey) => {
+  return documents.value.filter(doc => classifyDocument(doc) === tabKey).length;
+};
+
 const getTabDocuments = (tabKey) => {
-  // TODO: 根据文档类型过滤文档
-  // 暂时返回空数组，后续实现分类逻辑
-  return [];
+  return documents.value.filter(doc => classifyDocument(doc) === tabKey);
+};
+
+const completenessLevel = computed(() => {
+  if (!completeness.value) return '';
+  const s = completeness.value.score;
+  if (s >= 80) return 'level-high';
+  if (s >= 50) return 'level-medium';
+  return 'level-low';
+});
+
+const getUpdateTypeClass = (type) => {
+  const map = { '信息更新': 'update', '信息添加': 'add', '材料生成': 'doc', 'status_change': 'status' };
+  return map[type] || 'default';
 };
 </script>
 
@@ -658,6 +736,149 @@ const getTabDocuments = (tabKey) => {
   margin: 0;
   font-size: 12px;
   color: #666;
+}
+
+/* 完整度卡片 */
+.completeness-card {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.completeness-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.completeness-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+.completeness-score {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.completeness-score.level-high { color: #388e3c; }
+.completeness-score.level-medium { color: #f57c00; }
+.completeness-score.level-low { color: #d32f2f; }
+
+.progress-bar {
+  height: 8px;
+  background-color: #e0e0e0;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+.progress-fill.level-high { background: linear-gradient(90deg, #66bb6a, #388e3c); }
+.progress-fill.level-medium { background: linear-gradient(90deg, #ffb74d, #f57c00); }
+.progress-fill.level-low { background: linear-gradient(90deg, #ef5350, #d32f2f); }
+
+.completeness-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filled-items, .missing-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.missing-label {
+  font-size: 12px;
+  color: #999;
+  flex-shrink: 0;
+}
+
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tag-filled {
+  background-color: #e8f5e9;
+  color: #388e3c;
+}
+
+.tag-missing {
+  background-color: #fff3e0;
+  color: #e65100;
+}
+
+/* 活动记录卡片 */
+.activity-card {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.activity-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 16px 0;
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.activity-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.activity-dot.type-update { background-color: #1976d2; }
+.activity-dot.type-add { background-color: #388e3c; }
+.activity-dot.type-doc { background-color: #7b1fa2; }
+.activity-dot.type-status { background-color: #f57c00; }
+.activity-dot.type-default { background-color: #9e9e9e; }
+
+.activity-body {
+  flex: 1;
+}
+
+.activity-desc {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.5;
+}
+
+.activity-time {
+  font-size: 12px;
+  color: #999;
+  margin-top: 2px;
 }
 
 .documents-section {

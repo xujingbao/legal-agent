@@ -1,9 +1,5 @@
 <template>
   <div :class="['message-item', `message-${message.role}`]">
-    <div class="message-avatar">
-      <FaUser v-if="message.role === 'user'" />
-      <FaRobot v-else />
-    </div>
     <div class="message-content">
       <div class="message-text">
         <div v-if="message.role === 'user'">{{ message.content }}</div>
@@ -12,12 +8,12 @@
             v-if="message.content"
             :custom-id="`ai-message-${messageIndex}`"
             :content="message.content"
-            :typewriter="true"
-            :code-block-stream="true"
-            :initial-render-batch-size="12"
-            :render-batch-size="24"
-            :render-batch-delay="25"
-            :viewport-priority="true"
+            :typewriter="isStreaming"
+            :code-block-stream="isStreaming"
+            :initial-render-batch-size="isStreaming ? 12 : 9999"
+            :render-batch-size="isStreaming ? 24 : 9999"
+            :render-batch-delay="isStreaming ? 25 : 0"
+            :viewport-priority="false"
           />
           <div v-if="message.loading" class="message-loading">
             <span>AI 正在思考...</span>
@@ -29,8 +25,8 @@
 </template>
 
 <script setup>
+import { computed } from 'vue';
 import { MarkdownRender } from 'markstream-vue';
-import { FaUser, FaRobot } from 'vue-icons-plus/fa';
 
 const props = defineProps({
   message: {
@@ -42,13 +38,14 @@ const props = defineProps({
     required: true
   }
 });
+
+const isStreaming = computed(() => !!props.message.loading);
 </script>
 
 <style scoped>
 .message-item {
   display: flex;
-  gap: 14px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -64,43 +61,20 @@ const props = defineProps({
 }
 
 .message-user {
-  flex-direction: row-reverse;
-}
-
-.message-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 20px;
-  color: #6c757d;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-}
-
-.message-avatar svg {
-  width: 18px;
-  height: 18px;
-}
-
-.message-user .message-avatar {
-  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-  color: #fff;
-  box-shadow: 0 3px 8px rgba(0, 123, 255, 0.25);
+  justify-content: flex-end;
 }
 
 .message-content {
-  flex: 1;
   min-width: 0;
+}
+
+.message-assistant .message-content {
+  max-width: 100%;
 }
 
 .message-user .message-content {
   text-align: right;
-  flex: 0 0 auto;
-  max-width: 75%;
+  max-width: 80%;
 }
 
 .message-text {
